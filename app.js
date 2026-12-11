@@ -1,7 +1,7 @@
 /* Hayat Healthcare — Patient & Family Education Hub · v13 */
 'use strict';
 
-const CONTENT_VERSION = '13.0';
+const CONTENT_VERSION = '13.1';
 
 /* ---------------- Runtime config (config.json next to index.html) ----------------
    apiBase absent or ""  => the API lives on this same origin (the worker, localhost, a LAN preview)
@@ -228,7 +228,19 @@ const session = {
 };
 const IDLE_MS = 30 * 60000; // after half an hour away, coming back is a new visit
 const visit = { sid: '', src: 'direct', ret: false };
-function trackingOn() { return !STATIC && navigator.doNotTrack !== '1'; }
+// "?nostat=1" switches counting off on a staff phone ("?nostat=0" switches it back on).
+{ const asked = new URLSearchParams(location.search).get('nostat'); if (asked === '1' || asked === '0') { store.set('hh-nostat', asked === '1'); } }
+function trackingOn() { return !STATIC && navigator.doNotTrack !== '1' && !navigator.webdriver && store.get('hh-nostat') !== true; }
+// Nothing is sent until a person is really there: a touch, a scroll, or three seconds with the page visible.
+let humanHere = false; let waiting = [];
+function sendTrack(url, body) {
+  if (!humanHere) { if (waiting.length < 20) waiting.push([url, body]); return; }
+  if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))) return;
+  fetch(url, { method: 'POST', body, keepalive: true, credentials: 'omit', headers: { 'content-type': 'text/plain' } }).catch(() => {});
+}
+function confirmHuman() { if (humanHere) return; humanHere = true; const list = waiting; waiting = []; list.forEach(x => sendTrack(x[0], x[1])); }
+['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(e => addEventListener(e, confirmHuman, { passive: true, once: true }));
+{ let shown = 0; const t = setInterval(() => { if (document.visibilityState === 'visible' && (shown += 1) >= 3) { clearInterval(t); confirmHuman(); } }, 1000); }
 function uuid() {
   if (crypto.randomUUID) return crypto.randomUUID(); // needs https; a LAN preview does not have it
   const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
@@ -250,6 +262,8 @@ function startVisit() {
     // A reload is the same visit; a new tab or a newly scanned QR code is a new one.
     if (fresh || visit.src !== knownSrc) track('visit', visit.src, ref ? { ref } : {});
     setInterval(() => { if (document.visibilityState === 'visible') track('ping', ''); }, 30000);
+    // The last seconds count too: without this a 20-second visit would show as 0.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && humanHere) track('ping', ''); });
   } catch { /* analytics is best-effort */ }
 }
 function track(type, id, extra = {}) {
@@ -259,8 +273,7 @@ function track(type, id, extra = {}) {
     if (idle && type !== 'visit') { visit.sid = uuid(); visit.ret = true; session.set('hh-sid', visit.sid); session.set('hh-ret', '1'); track('visit', visit.src); }
     const body = JSON.stringify({ sid: visit.sid, type, id: String(id ?? '').slice(0, 60), src: visit.src, lang: state.lang, ret: visit.ret, ...extra });
     const url = `${API}/api/track`;
-    if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))) return;
-    fetch(url, { method: 'POST', body, keepalive: true, credentials: 'omit', headers: { 'content-type': 'text/plain' } }).catch(() => {});
+    sendTrack(url, body);
   } catch { /* analytics is best-effort */ }
 }
 let searchTimer; let lastSearch = '';
