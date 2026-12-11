@@ -974,7 +974,6 @@ function closeVideo(silent) {
 /* ---------------- Patient voice wizard ---------------- */
 function openVoice() {
   if (STATIC) { location.hash = '#/voice'; return; }
-  track('complaint_start', 'voice');
   state.lastFocus = document.activeElement;
   state.voice = { step: 1, stage: '', category: '', room: '', details: '', rating: 0, name: '', contact: '', consent: false, file: null, rec: null, stream: null, chunks: [], error: '', sending: false, result: null };
   $('#sheetBackdrop').hidden = false; $('#voiceSheet').hidden = false; lockBody(true);
@@ -1082,7 +1081,7 @@ async function sendVoice() {
     if (!r.ok) throw new Error(res.error || '');
     v.result = res.reference || '—'; v.sending = false;
     const refs = store.get('hh-refs', []); refs.unshift(v.result); store.set('hh-refs', refs.slice(0, 10));
-    renderVoice(); confetti(30); track('complaint_sent', 'voice');
+    renderVoice(); confetti(30); if (res.attachmentSaved === false) toast(state.lang === 'ar' ? 'وصلت رسالتك، لكن المرفق ما انحفظ' : 'Your message arrived, but the file was not saved');
   } catch (err) { v.sending = false; v.error = err?.message || T('sendErr'); renderVoice(); }
 }
 async function trackRef(raw) {

@@ -1,4 +1,4 @@
 {
-  "apiBase": null,
+  "apiBase": "https://hayat-platform.hayat-healthcare.workers.dev",
   "trial": true
 }
