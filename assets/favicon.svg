@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <title>HNH Care Hub brand-colour monogram</title>
+  <desc>A new geometric HNH monogram in hospital colours. It is not a redrawing of the official hospital logo.</desc>
+  <rect width="108" height="108" rx="24" fill="#196c88"/>
+  <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M31 40V68M41 40V68M31 54H41"/>
+    <path d="M49 68V40L59 68V40"/>
+    <path d="M67 40V68M77 40V68M67 54H77"/>
+  </g>
+  <path d="M48 76H60" fill="none" stroke="#ee3d54" stroke-width="3" stroke-linecap="round"/>
+</svg>

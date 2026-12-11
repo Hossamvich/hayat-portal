@@ -1,0 +1,91 @@
+/* Hayat motion layer. Everything is gated on html.m (added by motion.js), so without JS nothing changes or hides. */
+.m-n { font-style: normal; }
+.m-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Opening moment ---------- */
+.m-splash { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; overflow: hidden; cursor: pointer; background: linear-gradient(150deg, #001F3F 0%, #002E5A 48%, #00609F 78%, #00AFE9 112%); animation: m-out .36s ease-in 1.44s forwards; }
+.m-splash.m-skip { animation: m-out .18s ease-out forwards; }
+.m-splash::before { content: ""; position: absolute; width: 130vmax; height: 130vmax; left: 50%; top: 50%; margin: -65vmax; background: radial-gradient(circle, rgba(60, 160, 215, .34), rgba(0, 120, 191, .14) 34%, transparent 58%); animation: m-breathe 1.8s ease-in-out both; }
+.m-splash-in { position: relative; width: min(78vw, 400px); text-align: center; }
+.m-splash-logo { width: 100%; height: auto; display: block; animation: m-logo .7s cubic-bezier(.2, .9, .25, 1) .05s both; }
+.m-splash svg { display: block; width: 130%; height: auto; margin: 18px -15% 0; overflow: visible; fill: none; stroke: #BDF0FF; stroke-width: 2.5; animation: m-fade .35s ease .98s reverse both; }
+.m-splash path { stroke-dasharray: 1; animation: m-draw .8s cubic-bezier(.55, .1, .3, 1) .25s both; }
+.m-splash p { position: absolute; inset-inline: 0; bottom: 0; margin: 0; color: #fff; font: 800 clamp(1.5rem, 6.5vw, 2.1rem)/1.3 var(--font, sans-serif); animation: m-rise .45s cubic-bezier(.2, .9, .25, 1) .98s both; }
+@keyframes m-out { to { opacity: 0; transform: scale(1.04); visibility: hidden; } }
+@keyframes m-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m-breathe { from { opacity: .2; transform: scale(.7); } 60% { opacity: 1; transform: scale(1.05); } to { opacity: .85; transform: scale(1); } }
+@keyframes m-logo { from { opacity: 0; transform: translateY(10px) scale(.93); } to { opacity: 1; transform: none; } }
+@keyframes m-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes m-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Living hero ---------- */
+html.m .m-live-bg { position: relative; overflow: hidden; isolation: isolate; }
+html.m .hero.m-live-bg::before, html.m .hero.m-live-bg::after { display: none; }
+html.m .page-head.m-live-bg + * { position: relative; z-index: 1; }
+.m-aurora { position: absolute; inset: -14% -6%; z-index: -1; pointer-events: none; transform: translate3d(var(--px, 0), var(--py, 0), 0); }
+.m-aurora i { position: absolute; border-radius: 50%; will-change: transform; animation: m-drift 18s ease-in-out infinite alternate; }
+.m-aurora i:nth-child(1) { width: 90vmax; height: 90vmax; max-width: 900px; max-height: 900px; inset-inline-end: -22%; top: -70%; background: radial-gradient(closest-side, rgba(0, 190, 245, .75), rgba(0, 175, 233, .25) 55%, transparent); }
+.m-aurora i:nth-child(2) { width: 70vmax; height: 70vmax; max-width: 700px; max-height: 700px; inset-inline-start: -24%; bottom: -80%; background: radial-gradient(closest-side, rgba(130, 235, 255, .24), transparent); animation-duration: 23s; animation-delay: -8s; }
+.m-aurora i:nth-child(3) { width: 52vmax; height: 52vmax; max-width: 520px; max-height: 520px; inset-inline-start: 34%; top: -8%; background: radial-gradient(closest-side, rgba(255, 221, 170, .2), transparent); animation-duration: 27s; animation-delay: -14s; animation-direction: alternate-reverse; }
+.m-aurora b { position: absolute; bottom: 8%; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0)); opacity: 0; animation: m-float var(--d) linear var(--w) infinite; }
+/* keeps white text readable over the light side of the gradient */
+.m-aurora::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgba(0, 40, 84, .5), rgba(0, 46, 90, .26) 55%, transparent); }
+[dir="rtl"] .m-aurora::after { background: linear-gradient(to left, rgba(0, 40, 84, .5), rgba(0, 46, 90, .26) 55%, transparent); }
+.m-pulse { position: absolute; inset-inline: 0; bottom: 8px; height: 46px; z-index: -1; overflow: hidden; pointer-events: none; opacity: .34; -webkit-mask: linear-gradient(90deg, transparent, #000 25% 75%, transparent); mask: linear-gradient(90deg, transparent, #000 25% 75%, transparent); }
+.m-pulse::before { content: ""; position: absolute; inset: 0 -360px 0 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='46' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M0 28H120Q130 28 135 22T148 28H162L168 34 178 4 188 42 194 28H214Q222 16 232 28H360'/%3E%3C/svg%3E") repeat-x; animation: m-slide 9s linear infinite; }
+html.m .hero-mark { animation: m-mark 7s ease-in-out infinite; }
+@keyframes m-drift { from { transform: translate3d(-5%, -3%, 0) scale(.95); } to { transform: translate3d(7%, 6%, 0) scale(1.1); } }
+@keyframes m-float { 0% { opacity: 0; transform: none; } 20% { opacity: .55; } 80% { opacity: .3; } 100% { opacity: 0; transform: translate3d(24px, -300px, 0); } }
+@keyframes m-slide { to { transform: translate3d(-360px, 0, 0); } }
+@keyframes m-mark { 50% { transform: scale(1.05); } }
+.m-off *, .m-off.hero .hero-mark, .m-off .m-pulse::before, html.m-paused *, html.m-paused *::before, html.m-paused *::after { animation-play-state: paused !important; }
+html.m-low .m-aurora i, html.m-low .m-aurora b { animation: none; }
+
+/* ---------- Touch & hover ---------- */
+html.m :is(.tcard, .vcard, .dcard, .quick a, .quick button, .journey-step, .bubble, .btn, .chip, .filter, .tabbar a):active { scale: .97; }
+html.m :is(.tcard, .vcard, .dcard, .quick a, .quick button, .journey-step, .bubble, .btn, .chip) { transition-property: transform, scale, opacity, box-shadow, border-color, background-color; transition-duration: .25s; }
+html.m .m-tilt { transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px) !important; }
+html.m .quick a:is(:hover, :focus-visible) .qa-icon { animation: m-beat .9s ease; }
+html.m .tabbar a.active svg { animation: m-pop .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes m-pop { from { transform: scale(.7); } to { transform: none; } }
+@keyframes m-beat { 0%, 45%, 100% { transform: none; } 15% { transform: scale(1.14); } 30% { transform: scale(.98); } 38% { transform: scale(1.07); } }
+
+/* ---------- Animated group icons ---------- */
+html.m .bubble { position: relative; }
+.m-gi { position: absolute; top: 50px; inset-inline-end: 0; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--c); border: 2.5px solid #fff; box-shadow: 0 3px 8px rgba(0, 46, 90, .22); }
+.m-gi svg { width: 16px; height: 16px; stroke-width: 2.2; animation: m-beat 2.6s ease-in-out infinite; animation-delay: calc(var(--n, 0) * -.37s); }
+.m-gi.sway svg { animation-name: m-sway; animation-duration: 3.2s; }
+.m-gi.bob svg { animation-name: m-bob; animation-duration: 2.8s; }
+.m-gi.spin svg { animation-name: m-turn; animation-duration: 9s; animation-timing-function: linear; }
+@keyframes m-sway { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes m-bob { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-2px); } }
+@keyframes m-turn { to { transform: rotate(360deg); } }
+
+/* ---------- Story player & topic ---------- */
+html.m .story-progress i.now { box-shadow: 0 0 10px var(--k, var(--blue)); }
+html.m .story-progress i.now::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85), transparent); animation: m-sheen 2.2s ease-in-out .6s infinite; transform: translateX(-110%); }
+html.m .story-slide .ki { animation: m-pop .5s cubic-bezier(.2, 1.6, .4, 1) .08s both; }
+html.m .story-points li { animation: m-rise .4s cubic-bezier(.2, .8, .3, 1) both; animation-delay: calc(.1s + var(--li, 0) * .07s); }
+html.m .story-points li:nth-child(2) { --li: 1; } html.m .story-points li:nth-child(3) { --li: 2; } html.m .story-points li:nth-child(n + 4) { --li: 3; }
+html.m .t-hero img { animation: m-ken 5s cubic-bezier(.2, .6, .2, 1) both; }
+html.m .t-hero-in { animation: m-rise .5s cubic-bezier(.2, .8, .3, 1) .1s both; }
+@keyframes m-sheen { 0% { transform: translateX(-110%); } 60%, 100% { transform: translateX(110%); } }
+@keyframes m-ken { from { transform: scale(1.09); } to { transform: none; } }
+
+/* ---------- Quiz success ---------- */
+.m-joy { position: fixed; z-index: 120; pointer-events: none; width: 0; height: 0; }
+.m-joy svg { position: absolute; width: 22px; height: 22px; margin: -11px; stroke: none; }
+html.m .score .ring { animation: m-pop .6s cubic-bezier(.2, 1.5, .4, 1); }
+
+/* ---------- Page change ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html.m .topbar { view-transition-name: m-top; } html.m .tabbar { view-transition-name: m-tabs; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(m-top), ::view-transition-group(m-tabs) { z-index: 5; }
+  ::view-transition-old(root) { animation: m-vt-out .14s ease-in both; }
+  ::view-transition-new(root) { animation: m-vt-in .28s cubic-bezier(.2, .8, .2, 1) .06s both; }
+}
+@keyframes m-vt-out { to { opacity: 0; transform: scale(.992); } }
+@keyframes m-vt-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .m-splash, .m-aurora, .m-pulse, .m-joy { display: none !important; } }
+@media print { .m-splash, .m-aurora, .m-pulse, .m-joy { display: none !important; } }

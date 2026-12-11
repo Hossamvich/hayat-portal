@@ -1,0 +1,19 @@
+{
+  "name": "مستشفى الحياة للرعاية الصحية | تثقيف المريض",
+  "short_name": "الحياة للرعاية",
+  "description": "تثقيف المريض والأسرة، فيديوهات أطبائنا، الأيام الصحية، وصوت المريض — مستشفى الحياة للرعاية الصحية (Hayat Healthcare).",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F8FB",
+  "theme_color": "#002E5A",
+  "icons": [
+    { "src": "assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/brand/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/brand/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/brand/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
