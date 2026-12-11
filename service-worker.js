@@ -1,11 +1,11 @@
 // Hayat Healthcare patient portal — offline support (v13). Every path is relative to this file, so it works at any base path.
-const VERSION = 'hayat-portal-v13.1';
+const VERSION = 'hayat-portal-v13.2';
 // Cache storage is shared by the whole host (e.g. every project on one github.io): own only this folder's caches.
 const HERE = `@${new URL('./', self.location).pathname}`;
 const SHELL = `${VERSION}-shell${HERE}`;
 const RUNTIME = `${VERSION}-runtime${HERE}`;
 const CORE = [
-  './', './index.html', './styles.css?v=13.1', './motion.css?v=13.1', './app.js?v=13.1', './motion.js?v=13.1', './manifest.webmanifest',
+  './', './index.html', './styles.css?v=13.2', './motion.css?v=13.2', './app.js?v=13.2', './motion.js?v=13.2', './manifest.webmanifest',
   './content/index.json', './content/days.json', './content/media.json',
   './assets/brand/logo.svg', './assets/brand/logo-white.svg', './assets/brand/favicon.svg',
   './assets/brand/placeholder.svg', './assets/brand/icon-192.png',

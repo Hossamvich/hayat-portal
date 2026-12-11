@@ -58,7 +58,7 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
   backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px);
   border-bottom: 1px solid rgba(220, 231, 240, .8);
 }
-.brand { display: flex; align-items: center; text-decoration: none; }
+.brand { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
 .brand-logo { height: 38px; width: auto; }
 .topnav { display: none; gap: 4px; margin-inline-start: auto; }
 .topnav a { text-decoration: none; padding: 8px 14px; border-radius: 999px; font-weight: 700; color: var(--text); font-size: 1rem; transition: background .2s, color .2s; }
@@ -83,7 +83,7 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 
 /* ---------- Layout ---------- */
 #app { outline: none; min-height: 60vh; }
-.wrap { width: min(1180px, 100% - 28px); margin-inline: auto; }
+.wrap { width: min(1180px, 100% - 28px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); margin-inline: auto; }
 .section { padding: 34px 0 6px; }
 .section-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .kicker { display: inline-block; color: var(--blue); font-weight: 800; font-size: .95rem; letter-spacing: .01em; }
@@ -101,7 +101,8 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 .hero::after { width: 380px; height: 380px; inset-inline-start: -120px; bottom: -220px; background: radial-gradient(circle, rgba(255, 255, 255, .22), transparent 65%); animation: float 18s ease-in-out infinite reverse; }
 .hero-mark { position: absolute; inset-inline-end: -40px; bottom: -30px; width: 260px; opacity: .1; z-index: -1; }
 @keyframes float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-24px, 18px); } }
-.hero-grid { display: grid; gap: 22px; }
+.hero-grid { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
+.hero-grid > * { min-width: 0; }
 .hello { display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22); padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 1rem; }
 .hero h1 { color: #fff; font-size: clamp(2rem, 6.4vw, 3.4rem); margin-top: 14px; letter-spacing: -.01em; }
 .hero h1 em { font-style: normal; color: #9BE3FF; }
@@ -185,7 +186,7 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 .tcard-time svg { width: 14px; height: 14px; }
 .tcard-body { padding: 14px 16px 16px; display: grid; gap: 6px; align-content: start; }
 .tcard-body h3 { font-size: 1.18rem; }
-.tcard-body p { color: var(--muted); font-size: 1rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tcard-body p { color: var(--muted); font-size: 1rem; line-height: 1.45; }
 .tcard-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--blue); font-weight: 800; font-size: .98rem; }
 .tcard-cta .dots { display: inline-flex; gap: 3px; }
 .tcard-cta .dots i { width: 14px; height: 4px; border-radius: 3px; background: var(--line); }
@@ -522,7 +523,7 @@ body.locked { overflow: hidden; }
 .cat-head .bubble-ring { width: 64px; height: 64px; }
 @media (min-width: 900px) {
   .hero { padding: 54px 0 60px; }
-  .hero-grid { grid-template-columns: 1.25fr .75fr; align-items: center; }
+  .hero-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: center; }
   .today-card { grid-template-columns: auto 1fr auto; align-items: center; }
   .voice-cta { grid-template-columns: 1.2fr .8fr; align-items: center; padding: 34px; }
   .t-hero { min-height: 320px; }
@@ -570,3 +571,29 @@ a.soon-way { background: var(--sky); }
 .public-reply { margin-top: 14px; background: var(--sky); border-radius: 16px; padding: 12px 14px; }
 .public-reply b { color: var(--navy); }
 .public-reply p { white-space: pre-line; overflow-wrap: anywhere; }
+
+/* ---------- Fit every screen ---------- */
+/* Long words and links never push the page sideways. */
+h1, h2, h3, h4, p, li, a, button, span, b, strong { overflow-wrap: anywhere; }
+/* Easy to tap with a thumb. */
+.chip, .suggest button, .see-all, .filters button { min-height: 40px; }
+/* Sheets follow the real visible height when the browser bars show or hide, or the phone turns. */
+@supports (height: 100dvh) {
+  @media (min-width: 900px) {
+    .topic-sheet, .voice-sheet { inset-block: 3dvh; }
+  }
+  .player { max-height: 70dvh; }
+}
+/* Phone turned sideways: the screen is short, so the bars shrink and the top bar scrolls away. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .topbar { position: relative; padding-block: 6px; }
+  .brand-logo { height: 30px; }
+  .tabbar {
+    padding: 3px max(6px, env(safe-area-inset-right, 0px)) calc(3px + var(--safe-b)) max(6px, env(safe-area-inset-left, 0px));
+  }
+  .tabbar a { grid-auto-flow: column; align-items: center; justify-content: center; gap: 6px; padding: 6px 0; }
+  .tabbar a svg { width: 20px; height: 20px; }
+  body { padding-bottom: calc(48px + var(--safe-b)); }
+  .hero { padding: 18px 0 22px; }
+  .sheet-bar { padding-block: 6px; }
+}
