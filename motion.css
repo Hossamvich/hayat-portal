@@ -89,3 +89,4 @@ html.m .score .ring { animation: m-pop .6s cubic-bezier(.2, 1.5, .4, 1); }
 @keyframes m-vt-in { from { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) { .m-splash, .m-aurora, .m-pulse, .m-joy { display: none !important; } }
 @media print { .m-splash, .m-aurora, .m-pulse, .m-joy { display: none !important; } }
+.m-live-bg { overflow: hidden; }
