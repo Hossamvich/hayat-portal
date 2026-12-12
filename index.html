@@ -16,17 +16,17 @@
   <link rel="preload" href="assets/fonts/zain-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/zain-800-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/zain.css?v=2">
-  <link rel="stylesheet" href="styles.css?v=13.5">
-  <link rel="stylesheet" href="motion.css?v=13.5">
+  <link rel="stylesheet" href="styles.css?v=13.6">
+  <link rel="stylesheet" href="motion.css?v=13.6">
 </head>
 <body>
   <a class="skip-link" href="#app" data-copy="skip">انتقل إلى المحتوى</a>
 
   <header class="topbar" id="topbar">
-    <a class="brand" href="#/" aria-label="الرئيسية">
+    <a class="brand" href="#/" aria-label="الرئيسية" data-label="home">
       <img class="brand-logo" src="assets/brand/logo.svg" alt="الحياة للرعاية الصحية — Hayat Healthcare" width="220" height="42">
     </a>
-    <nav class="topnav" aria-label="التنقل الرئيسي">
+    <nav class="topnav" aria-label="التنقل الرئيسي" data-label="mainNav">
       <a href="#/" data-nav="home" data-copy="navHome">الرئيسية</a>
       <a href="#/library" data-nav="library" data-copy="navLibrary">المكتبة الصحية</a>
       <a href="#/videos" data-nav="videos" data-copy="navVideos">الفيديوهات</a>
@@ -35,14 +35,14 @@
       <a href="#/voice" data-nav="voice" data-copy="navVoice">صوتك يهمنا</a>
     </nav>
     <div class="topbar-actions">
-      <a class="sos-chip" href="tel:997" aria-label="اتصال بالإسعاف 997"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><b>997</b></a>
+      <a class="sos-chip" href="tel:997" aria-label="اتصال بالإسعاف 997" data-label="call997"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><b>997</b></a>
       <button id="langButton" class="lang-button" type="button" aria-label="Switch to English">EN</button>
     </div>
   </header>
 
   <div id="announce" class="announce" role="region" hidden></div>
 
-  <main id="app" tabindex="-1" aria-live="polite"></main>
+  <main id="app" tabindex="-1"></main>
 
   <footer class="site-footer">
     <div class="footer-inner">
@@ -60,7 +60,7 @@
     </div>
   </footer>
 
-  <nav class="tabbar" aria-label="التنقل السريع">
+  <nav class="tabbar" aria-label="التنقل السريع" data-label="quickNav">
     <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span data-copy="tabHome">الرئيسية</span></a>
     <a href="#/library" data-nav="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5zM8 7h7M8 11h5"/></svg><span data-copy="tabLibrary">المكتبة</span></a>
     <a href="#/videos" data-nav="videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="3"/><path d="m17 10 5-3v10l-5-3z"/></svg><span data-copy="tabVideos">فيديو</span></a>
@@ -72,11 +72,11 @@
   <div id="sheetBackdrop" class="sheet-backdrop" hidden></div>
   <section id="topicSheet" class="topic-sheet" role="dialog" aria-modal="true" aria-labelledby="topicTitle" hidden>
     <div class="sheet-bar">
-      <button id="closeTopic" class="icon-btn" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button id="closeTopic" class="icon-btn" type="button" aria-label="إغلاق" data-label="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <img src="assets/brand/favicon.svg" alt="" class="sheet-mark">
       <div class="sheet-tools">
         <button id="saveTopic" class="icon-btn" type="button" aria-label="حفظ"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
-        <button id="shareTopic" class="icon-btn" type="button" aria-label="مشاركة"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.5l7.6 4.4"/></svg></button>
+        <button id="shareTopic" class="icon-btn" type="button" aria-label="مشاركة" data-label="share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.6l7.6 4.4"/></svg></button>
       </div>
     </div>
     <div id="topicBody" class="topic-body"></div>
@@ -85,7 +85,7 @@
   <!-- Video player -->
   <section id="videoSheet" class="video-sheet" role="dialog" aria-modal="true" aria-labelledby="videoTitle" hidden>
     <div class="sheet-bar dark">
-      <button id="closeVideo" class="icon-btn" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button id="closeVideo" class="icon-btn" type="button" aria-label="إغلاق" data-label="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <img src="assets/brand/favicon.svg" alt="" class="sheet-mark">
       <span></span>
     </div>
@@ -95,7 +95,7 @@
   <!-- Patient voice wizard -->
   <section id="voiceSheet" class="voice-sheet" role="dialog" aria-modal="true" aria-labelledby="voiceTitle" hidden>
     <div class="sheet-bar">
-      <button id="closeVoice" class="icon-btn" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button id="closeVoice" class="icon-btn" type="button" aria-label="إغلاق" data-label="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <div class="wizard-progress" id="wizardProgress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <span class="private-chip" data-copy="privateMark">سرّي</span>
     </div>
@@ -104,7 +104,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <noscript><p class="noscript">يلزم تفعيل JavaScript لعرض المنصة.</p></noscript>
-  <script src="app.js?v=13.5" defer></script>
-  <script src="motion.js?v=13.5" defer></script>
+  <script src="app.js?v=13.6" defer></script>
+  <script src="motion.js?v=13.6" defer></script>
 </body>
 </html>

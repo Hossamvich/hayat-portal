@@ -628,3 +628,19 @@ h1, h2, h3, h4, p, li, a, button, span, b, strong { overflow-wrap: break-word; }
 .field select:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(0, 120, 191, .12); outline: 2px solid var(--blue); outline-offset: 1px; }
 .saved-mark, .icon-btn.on { background: #A86400; border-color: #A86400; }
 .journey-step .st { color: #B8286F; }
+/* Review 12-2026: larger targets and text for older patients */
+.chip, .suggest button, .see-all, .filters button, .sos-chip { min-height: 44px; }
+.lang-button { height: 44px; min-width: 48px; }
+.sos-chip { padding-block: 0; }
+.tcard-badge, .filter small, .private-chip, .hl-chip, .credit, .event .range, .dday small { font-size: .92rem; }
+.tcard-time { font-size: .95rem; }
+.tabbar a { font-size: .88rem; }
+@media (max-width: 359px) { .lang-button { height: 44px; min-width: 44px; } }
+
+/* Review 12-2026: contrast at least 4.5:1 */
+:root { --muted: #53687C; }
+.kicker, .see-all, .dcard .has-video { color: #00659C; }
+.quiz-opts .qmark { margin-inline-start: auto; font-size: .92rem; font-weight: 800; white-space: nowrap; }
+.quiz-opts button.right .qmark { color: #0B6B4F; }
+.quiz-opts button.wrong .qmark { color: #B3261E; }
+#app h1:focus { outline: none; }

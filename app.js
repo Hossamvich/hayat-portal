@@ -1,7 +1,7 @@
 /* Hayat Healthcare — Patient & Family Education Hub · v13 */
 'use strict';
 
-const CONTENT_VERSION = '13.5';
+const CONTENT_VERSION = '13.6';
 
 /* ---------------- Runtime config (config.json next to index.html) ----------------
    apiBase absent or ""  => the API lives on this same origin (the worker, localhost, a LAN preview)
@@ -38,14 +38,14 @@ const copy = {
     morning: 'صباح الخير', evening: 'مساء الخير', heroTitle: 'صحتك تبدأ <em>بمعلومة صح</em>', heroLead: 'موضوعات قصيرة بلهجة قريبة منك، فيديوهات أطبائنا، وتقويم صحي يومي — كل شي في مكان واحد وبدون تسجيل.',
     searchPh: 'وش تبي تعرف اليوم؟ مثال: سكر الحمل، الرضاعة…', search: 'ابحث', topicsN: n => `${n} موضوع`, videosN: n => `${n} فيديو`, doctorsN: n => `${n} طبيب`,
     suggest: ['الولادة الطبيعية', 'القيصرية', 'الرضاعة', 'السكري', 'ضربة الشمس'],
-    todayKicker: 'يوم بيوم', today: 'اليوم', yesterday: 'أمس', tomorrow: 'بكرة', inDays: n => `بعد ${n} أيام`, daysAgo: n => `قبل ${n} أيام`, ongoing: 'مستمر الآن', exploreDays: 'التقويم الصحي كامل', learnMore: 'اقرأ عنه',
+    todayKicker: 'يوم بيوم', today: 'اليوم', yesterday: 'أمس', tomorrow: 'بكرة', inDays: n => n === 2 ? 'بعد يومين' : `بعد ${n} ${n > 10 ? 'يومًا' : 'أيام'}`, daysAgo: n => n === 2 ? 'قبل يومين' : `قبل ${n} ${n > 10 ? 'يومًا' : 'أيام'}`, ongoing: 'مستمر الآن', exploreDays: 'التقويم الصحي كامل', learnMore: 'اقرأ عنه',
     quickKicker: 'وصول سريع', quickTitle: 'وش تحتاج الحين؟',
     qLibrary: 'المكتبة الصحية', qLibraryHint: n => n ? `${n} موضوع صحي` : 'مواضيع صحية مبسطة', qVideos: 'فيديوهات الأطباء', qVideosHint: 'شاهد واسمع من أطبائنا', qDoctors: 'فريق الرعاية', qDoctorsHint: 'تعرّف على أطبائنا', qDays: 'يوم بيوم', qDaysHint: 'المناسبات الصحية', qVoice: 'صوتك يهمنا', qVoiceHint: 'شكوى، اقتراح أو شكر', qSos: 'طوارئ', qSosHint: 'متى تتصل على 997؟',
     catKicker: 'تصفّح حسب اهتمامك', catTitle: 'المواضيع الصحية',
     journeyTitle: 'رحلة الأم والطفل', journeySub: 'من أول متابعة للحمل إلى أول رضعة — خطوة بخطوة.', step: n => `الخطوة ${n}`,
     featuredKicker: 'الأكثر أهمية', featuredTitle: 'مختارات لك', seeAll: 'عرض الكل',
     videosKicker: 'من أطبائنا', videosTitle: 'فيديوهات تثقيفية', doctorsKicker: 'فريق الرعاية', doctorsTitle: 'تعرّف على أطبائنا',
-    voiceKicker: 'صوت المريض', voiceTitle: 'رأيك يوصل للمسؤول مباشرة', voiceBody: 'داخل المستشفى؟ بلّغنا فورًا مع رقم الغرفة. بعد الخروج؟ شاركنا تجربتك. وإذا عجبك شي، قل لنا نشكر الفريق.', voiceStart: 'أرسل رسالتك', voiceTrack: 'تابع رسالتك', vs1: 'ترسل', vs2: 'نراجع فورًا', vs3: 'نتابع وننهي',
+    voiceKicker: 'صوت المريض', voiceTitle: 'رأيك يوصل للمسؤول مباشرة', voiceBody: 'داخل المستشفى؟ بلّغنا فورًا مع رقم الغرفة. بعد الخروج؟ شاركنا تجربتك. وإذا عجبك شي، قل لنا نشكر الفريق.', voiceStart: 'أرسل رسالتك', voiceTrack: 'تابع رسالتك', vs1: 'ترسل', vs2: 'نراجعها بسرعة', vs3: 'نتابع وننهي',
     sosKicker: 'أرقام مهمة', sosTitle: 'في الطوارئ لا تنتظر', sos997: 'الإسعاف — الهلال الأحمر', sos937: 'استشارات صحية 24 ساعة', sos911: 'الطوارئ الموحد', sosNurse: 'داخل المستشفى: زر النداء',
     libraryTitle: 'المكتبة الصحية', libraryLead: 'اختر موضوعك واقرأه على شكل قصص قصيرة، اختبر فهمك، واحفظه على جهازك.', libSearch: 'ابحث باسم المرض أو العملية أو العرض', all: 'الكل', saved: 'محفوظاتي', results: n => `${n} موضوع`, more: n => `عرض المزيد (${n})`, noResults: 'ما لقينا نتيجة', noResultsHint: 'جرّب كلمة ثانية أو اختر تصنيف.', clear: 'مسح',
     minutes: n => `${n} دقائق`, stories: n => `${n} شرائح`, startStory: 'ابدأ',
@@ -307,7 +307,7 @@ const safeUrl = u => { const x = String(u || '').trim(); return /^https:\/\//i.t
 // Managed content may point at the server ("/…" paths): those belong to the API host, not to this page.
 function mediaUrl(u) { const x = safeUrl(u); return x.startsWith('/') ? (STATIC ? '' : API + x) : x; }
 function keyUrl(key) { return STATIC || !key ? '' : `${API}/api/media/${String(key).split('/').map(encodeURIComponent).join('/')}`; }
-function imgTag(src, alt = '', cls = '', extra = '') { return `<img ${cls ? `class="${cls}"` : ''} src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" ${extra} onerror="this.onerror=null;this.src='assets/brand/placeholder.svg'">`; }
+function imgTag(src, alt = '', cls = '', extra = '') { return `<img ${cls ? `class="${cls}"` : ''} src="${esc(src)}" alt="${esc(alt)}" ${/loading=/.test(extra) ? '' : 'loading="lazy" '}decoding="async" ${extra} onerror="this.onerror=null;this.src='assets/brand/placeholder.svg'">`; }
 function initials(name) { const c = String(name || '').replace(/^(?:د\.?|دكتور|dr\.?)\s*/i, '').trim().split(/\s+/); return (c.length > 1 ? c[0][0] + c[c.length - 1][0] : (c[0] || '').slice(0, 2)).toUpperCase(); }
 function doctorPhoto(d) { return keyUrl(d.photoKey) || state.media.doctors?.[d.id]?.portrait || mediaUrl(d.photoUrl); }
 function videoPoster(v) {
@@ -489,14 +489,14 @@ function topicCard(t) {
 function videoCard(v) {
   const p = videoPoster(v); const d = doctorForVideo(v);
   return `<button class="vcard reveal" type="button" data-video="${esc(v.id)}">
-    <div class="vcard-media">${p ? `<img src="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="initials" aria-hidden="true" style="${p ? 'display:none' : ''}">${esc(initials(d ? d.nameAr : v.titleAr))}</span><span class="play" aria-hidden="true">${icon.play}</span></div>
+    <div class="vcard-media">${p ? `<img src="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="initials" aria-hidden="true" style="${p ? 'display:none' : ''}">${esc(initials(d ? dName(d) : vTitle(v)))}</span><span class="play" aria-hidden="true">${icon.play}</span></div>
     <div class="vcard-body"><span>${esc(specOf(v))}</span><h3>${esc(vTitle(v))}</h3></div>
   </button>`;
 }
 function doctorCard(d) {
   const p = doctorPhoto(d); const n = dName(d); const hv = videosForDoctor(d).length;
   return `<button class="dcard reveal" type="button" data-doctor="${esc(d.id)}">
-    <div class="portrait"><span aria-hidden="true">${esc(initials(d.nameAr))}</span>${p ? `<img src="${esc(p)}" alt="${esc(n)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div>
+    <div class="portrait"><span aria-hidden="true">${esc(initials(dName(d)))}</span>${p ? `<img src="${esc(p)}" alt="${esc(n)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div>
     <h3>${esc(n)}</h3><p>${esc(dSpec(d))}</p>${state.view === 'doctors' ? highlightChips(d, 3) : ''}${hv ? `<span class="has-video">${icon.play}${esc(T('hasVideo'))}</span>` : ''}
   </button>`;
 }
@@ -572,7 +572,7 @@ function viewHome() {
     <div class="voice-steps"><div><b>01</b><span>${esc(T('vs1'))}</span></div><div><b>02</b><span>${esc(T('vs2'))}</span></div><div><b>03</b><span>${esc(T('vs3'))}</span></div></div></div></section>`}
 
   <section class="wrap section">${sectionHead(T('sosKicker'), T('sosTitle'))}
-    <div class="sos-strip"><a href="tel:997"><b>997</b><span>${esc(T('sos997'))}</span></a><a href="tel:937" style="--c:var(--blue)"><b>937</b><span>${esc(T('sos937'))}</span></a><a href="tel:911" style="--c:#E39A1B"><b>911</b><span>${esc(T('sos911'))}</span></a><a href="#/topic/when-to-go-er" style="--c:var(--green)"><b>🔔</b><span>${esc(T('sosNurse'))}</span></a>${helpLinks().map(h => helpAnchor(h, 'hosp')).join('')}</div>
+    <div class="sos-strip"><a href="tel:997"><b>997</b><span>${esc(T('sos997'))}</span></a><a href="tel:937" style="--c:var(--blue)"><b>937</b><span>${esc(T('sos937'))}</span></a><a href="tel:911" style="--c:#A45F00"><b>911</b><span>${esc(T('sos911'))}</span></a><a href="#/topic/when-to-go-er" style="--c:var(--green)"><b>🔔</b><span>${esc(T('sosNurse'))}</span></a>${helpLinks().map(h => helpAnchor(h, 'hosp')).join('')}</div>
   </section>`;
 }
 
@@ -719,9 +719,11 @@ let rendered = false;
 function route() {
   const r = parseHash();
   if (r.view) {
-    closeTopic(true); closeVideo(true);
+    closeTopic(true); closeVideo(true); closeVoice();
     if (r.view === 'library') { if (r.params.has('g')) { state.lib.group = GROUPS[r.params.get('g')] ? r.params.get('g') : 'all'; state.lib.savedOnly = false; } if (r.params.has('q')) state.lib.q = r.params.get('q'); state.lib.limit = LIB_PAGE; }
-    renderView(r.view, r.params); track('page', r.view);
+    const moved = rendered; renderView(r.view, r.params); track('page', r.view);
+    // Screen readers land on the new page title instead of hearing the whole page again.
+    if (moved) { const h = $('#app h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   } else {
     if (!rendered) renderView(state.view || 'home', new URLSearchParams());
@@ -832,8 +834,8 @@ function storyHTML() {
   return `<div class="story k-${esc(st.kind || 'know')}" id="story">
     <div class="story-progress" aria-hidden="true">${s.map((x, j) => `<i class="k-${esc(x.kind)} ${j < i ? 'done' : j === i ? 'now' : ''}"></i>`).join('')}</div>
     <div class="story-stage" id="storyStage">
-      <button class="story-tap left" type="button" aria-label="${esc(state.lang === 'ar' ? T('next') : T('prev'))}" data-tap="left"></button>
-      <button class="story-tap right" type="button" aria-label="${esc(state.lang === 'ar' ? T('prev') : T('next'))}" data-tap="right"></button>
+      <button class="story-tap left" type="button" tabindex="-1" aria-label="${esc(state.lang === 'ar' ? T('next') : T('prev'))}" data-tap="left"></button>
+      <button class="story-tap right" type="button" tabindex="-1" aria-label="${esc(state.lang === 'ar' ? T('prev') : T('next'))}" data-tap="right"></button>
       <div class="story-slide" style="--from:${state.dir === -1 ? '-24px' : '24px'}">
         <span class="story-kind"><span class="ki" aria-hidden="true">${kIcon[st.kind] || '💡'}</span>${esc(kinds[st.kind] || '')}</span>
         <h3>${esc(L(st.title))}</h3>
@@ -853,7 +855,7 @@ function quizHTML() {
   }
   const item = qs[q.i]; const opts = LA(item.options);
   return `<div class="quiz"><div class="quiz-foot"><span>${esc(T('of')(q.i + 1, qs.length))}</span><span>⭐ ${q.score}</span></div><div class="quiz-q">${esc(L(item.q))}</div>
-    <div class="quiz-opts">${opts.map((o, j) => `<button type="button" data-opt="${j}" ${q.answered ? 'disabled' : ''} class="${q.answered ? (j === item.answer ? 'right' : (j === q.picked ? 'wrong' : '')) : ''}"><span class="l">${(state.lang === 'ar' ? 'أبجدهو' : 'ABCDEF')[j] || j + 1}</span>${esc(o)}</button>`).join('')}</div>
+    <div class="quiz-opts">${opts.map((o, j) => `<button type="button" data-opt="${j}" ${q.answered ? 'disabled' : ''} class="${q.answered ? (j === item.answer ? 'right' : (j === q.picked ? 'wrong' : '')) : ''}"><span class="l">${(state.lang === 'ar' ? 'أبجدهو' : 'ABCDEF')[j] || j + 1}</span>${esc(o)}${q.answered && j === item.answer ? `<b class="qmark">✓ ${state.lang === 'ar' ? 'الإجابة الصحيحة' : 'Correct answer'}</b>` : q.answered && j === q.picked ? `<b class="qmark">✗ ${state.lang === 'ar' ? 'إجابتك' : 'Your answer'}</b>` : ''}</button>`).join('')}</div>
     ${q.answered ? `<div class="quiz-explain">${q.picked === item.answer ? '✅ ' : '💡 '}${esc(L(item.explain))}</div><div class="quiz-foot"><span></span><button type="button" data-quiz="next">${esc(q.i === qs.length - 1 ? T('qResult') : T('qNext'))}</button></div>` : ''}
   </div>`;
 }
@@ -962,7 +964,7 @@ function playerHTML(v) {
   return `<div class="player-na"><p>${esc(T('videoNA'))}</p>${p.kind === 'link' ? `<a class="btn btn-primary" href="${esc(p.src)}" target="_blank" rel="noopener noreferrer">${esc(T('openVideo'))}</a>` : ''}</div>`;
 }
 function openVideo(id, again = false) {
-  const v = state.managed.videos.find(x => String(x.id) === String(id)); if (!v) { if (!state.managedReady) state.pending = true; return; }
+  const v = state.managed.videos.find(x => String(x.id) === String(id)); if (!v) { if (!state.managedReady) state.pending = true; else { toast(T('noResults')); history.replaceState(null, '', '#/videos'); route(); } return; }
   if (!again) { state.lastFocus = document.activeElement; track('video', v.id); }
   state.video = v; const d = doctorForVideo(v);
   const topics = topicsForSpecialty(v.topicId).slice(0, 5);
@@ -999,7 +1001,7 @@ function closeVoice() {
   state.voice = null; state.lastFocus?.focus?.();
 }
 function renderVoice() {
-  const v = state.voice; const body = $('#voiceBody');
+  const v = state.voice; const body = $('#voiceBody'); if (!v) return;
   $$('#wizardProgress i').forEach((i, j) => i.classList.toggle('on', v.result ? true : j < v.step));
   if (v.result) {
     body.innerHTML = `<div class="success"><div class="tick">${icon.check}</div><h2 class="w-title" id="voiceTitle" tabindex="-1">${esc(T('okTitle'))}</h2><p class="w-sub">${esc(v.stage === 'urgent_inpatient' ? T('okUrgent') : T('okBody'))}</p>
@@ -1020,7 +1022,7 @@ function renderVoice() {
     html = `<h2 class="w-title" id="voiceTitle" tabindex="-1">${esc(T('w3'))}</h2><p class="w-sub">${esc(T('w3s'))}</p>
       ${inpatient ? `<label class="field"><span>${esc(T('room'))}${v.stage === 'urgent_inpatient' ? ' *' : ''}</span><input id="vRoom" maxlength="30" inputmode="numeric" value="${esc(v.room)}" placeholder="${esc(T('roomPh'))}"></label>` : ''}
       <label class="field"><span>${esc(T('details'))} *</span><textarea id="vDetails" rows="5" maxlength="4000" placeholder="${esc(v.category === 'compliment' ? T('complimentPh') : T('detailsPh'))}">${esc(v.details)}</textarea><small>${esc(T('detailsHint'))}</small></label>
-      <div class="field"><span>${esc(T('rate'))}</span><div class="faces" role="group">${['😞', '🙁', '😐', '🙂', '😍'].map((f, j) => `<button type="button" data-rate="${j + 1}" class="${v.rating === j + 1 ? 'sel' : ''}" aria-pressed="${v.rating === j + 1}" aria-label="${esc(T('faces')[j])}">${f}<small>${esc(T('faces')[j])}</small></button>`).join('')}</div></div>
+      <div class="field"><span id="rateLbl">${esc(T('rate'))}</span><div class="faces" role="group" aria-labelledby="rateLbl">${['😞', '🙁', '😐', '🙂', '😍'].map((f, j) => `<button type="button" data-rate="${j + 1}" class="${v.rating === j + 1 ? 'sel' : ''}" aria-pressed="${v.rating === j + 1}" aria-label="${esc(T('faces')[j])}">${f}<small>${esc(T('faces')[j])}</small></button>`).join('')}</div></div>
       <div class="attach"><b style="color:var(--ink)">${icon.clip} ${esc(T('attach'))}</b><div class="attach-row"><label class="btn btn-light">${esc(T('pick'))}<input id="vFile" type="file" accept="image/*,video/*,audio/*"></label><button type="button" class="btn btn-light${v.rec ? ' rec-on' : ''}" id="vRec">${icon.mic}${esc(v.rec ? T('recStop') : T('rec'))}</button></div><span class="fname" id="vFname" role="status">${esc(v.file ? v.file.name : (v.rec ? T('recOn') : T('noFile')))}</span></div>
       ${nav(false)}`;
   }
@@ -1046,8 +1048,8 @@ function voiceChange(e) {
 }
 function voiceClick(e) {
   const v = state.voice;
-  const s = e.target.closest('[data-stage]'); if (s) { v.stage = s.dataset.stage; v.error = ''; renderVoice(); setTimeout(() => { v.step = 2; renderVoice(); }, 180); return; }
-  const c = e.target.closest('[data-cat]'); if (c) { v.category = c.dataset.cat; v.error = ''; renderVoice(); setTimeout(() => { v.step = 3; renderVoice(); }, 180); return; }
+  const s = e.target.closest('[data-stage]'); if (s) { v.stage = s.dataset.stage; v.error = ''; renderVoice(); setTimeout(() => { if (state.voice !== v) return; v.step = 2; renderVoice(); }, 180); return; }
+  const c = e.target.closest('[data-cat]'); if (c) { v.category = c.dataset.cat; v.error = ''; renderVoice(); setTimeout(() => { if (state.voice !== v) return; v.step = 3; renderVoice(); }, 180); return; }
   const r = e.target.closest('[data-rate]'); if (r) { v.rating = +r.dataset.rate; $$('[data-rate]').forEach(b => { const on = +b.dataset.rate === v.rating; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); }); return; }
   if (e.target.closest('#vRec')) { if (v.rec) stopRec(false); else startRec(); return; }
   const w = e.target.closest('[data-w]'); if (!w) return;
@@ -1067,6 +1069,7 @@ async function startRec() {
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { toast(T('recNA')); return; }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (state.voice !== v || v.step !== 3) { stream.getTracks().forEach(tk => tk.stop()); return; }
     const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(x => MediaRecorder.isTypeSupported(x));
     const rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
     v.stream = stream; v.rec = rec; v.chunks = []; v.file = null; v.discard = false;
@@ -1093,9 +1096,8 @@ async function sendVoice() {
     const res = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(res.error || '');
     v.result = res.reference || '—'; v.sending = false;
-    const refs = store.get('hh-refs', []); refs.unshift(v.result); store.set('hh-refs', refs.slice(0, 10));
     renderVoice(); confetti(30); if (res.attachmentSaved === false) toast(state.lang === 'ar' ? 'وصلت رسالتك، لكن المرفق ما انحفظ' : 'Your message arrived, but the file was not saved');
-  } catch (err) { v.sending = false; v.error = err?.message || T('sendErr'); renderVoice(); }
+  } catch (err) { v.sending = false; v.error = state.lang === 'ar' && /[\u0600-\u06FF]/.test(err?.message || '') ? err.message : T('sendErr'); renderVoice(); }
 }
 async function trackRef(raw) {
   const ref = String(raw || '').trim().toUpperCase(); const out = $('#trackOut'); if (STATIC || !ref || !out) return;
@@ -1117,6 +1119,8 @@ function applyLang() {
   document.title = ar ? 'الحياة للرعاية الصحية | تثقيف المريض والأسرة' : 'Hayat Healthcare | Patient & Family Education';
   $('#langButton').textContent = ar ? 'EN' : 'ع'; $('#langButton').setAttribute('aria-label', ar ? 'Switch to English' : 'التبديل إلى العربية');
   $$('[data-copy]').forEach(el => { const v = T(el.dataset.copy); if (typeof v === 'string') el.textContent = v; });
+  const labels = { home: ['الرئيسية', 'Home'], mainNav: ['التنقل الرئيسي', 'Main navigation'], call997: ['اتصال بالإسعاف 997', 'Call ambulance 997'], quickNav: ['التنقل السريع', 'Quick navigation'], share: ['مشاركة', 'Share'], close: ['إغلاق', 'Close'] };
+  $$('[data-label]').forEach(el => { const l = labels[el.dataset.label]; if (l) el.setAttribute('aria-label', l[ar ? 0 : 1]); });
   renderAnnounce(); renderFooterHelp();
 }
 /** Redraws the open page when managed content arrives, without losing what the patient is typing. */

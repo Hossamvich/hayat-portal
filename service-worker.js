@@ -1,11 +1,11 @@
 // Hayat Healthcare patient portal — offline support (v13). Every path is relative to this file, so it works at any base path.
-const VERSION = 'hayat-portal-v13.5';
+const VERSION = 'hayat-portal-v13.6';
 // Cache storage is shared by the whole host (e.g. every project on one github.io): own only this folder's caches.
 const HERE = `@${new URL('./', self.location).pathname}`;
 const SHELL = `${VERSION}-shell${HERE}`;
 const RUNTIME = `${VERSION}-runtime${HERE}`;
 const CORE = [
-  './', './index.html', './styles.css?v=13.5', './motion.css?v=13.5', './app.js?v=13.5', './motion.js?v=13.5', './manifest.webmanifest',
+  './', './styles.css?v=13.6', './motion.css?v=13.6', './app.js?v=13.6', './motion.js?v=13.6', './manifest.webmanifest',
   './content/index.json', './content/days.json', './content/media.json',
   './assets/brand/logo.svg', './assets/brand/logo-white.svg', './assets/brand/favicon.svg',
   './assets/brand/placeholder.svg', './assets/brand/icon-192.png',
@@ -76,7 +76,7 @@ self.addEventListener('fetch', event => {
   }
 
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(async () => (await caches.match('./index.html')) || caches.match('./')));
+    event.respondWith(fetch(request).catch(async () => (await caches.match('./', { ignoreSearch: true })) || caches.match('./index.html')));
     return;
   }
 
