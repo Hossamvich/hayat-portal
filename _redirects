@@ -1,0 +1,2 @@
+/admin https://hayat-platform.hayat-healthcare.workers.dev/admin 302
+/admin/* https://hayat-platform.hayat-healthcare.workers.dev/admin/:splat 302

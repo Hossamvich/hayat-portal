@@ -621,3 +621,10 @@ h1, h2, h3, h4, p, li, a, button, span, b, strong { overflow-wrap: break-word; }
 @media (max-width: 300px) { .voice-cta { padding: 16px; border-radius: 20px; } .voice-actions > * { flex: 1 1 100%; } }
 @media (max-width: 240px) { .sos-chip svg { display: none; } .topbar { gap: 4px; } }
 @media (max-width: 300px) { .sos-strip, .quick { grid-template-columns: minmax(0, 1fr); } .section-head { flex-wrap: wrap; } }
+
+/* Accessibility pass (focus you can see, readable colours) */
+:focus-visible { outline-color: var(--blue); }
+.hero-search:focus-within, .searchbar:focus-within { outline: 3px solid var(--blue); outline-offset: 2px; }
+.field select:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(0, 120, 191, .12); outline: 2px solid var(--blue); outline-offset: 1px; }
+.saved-mark, .icon-btn.on { background: #A86400; border-color: #A86400; }
+.journey-step .st { color: #B8286F; }

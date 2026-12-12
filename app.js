@@ -1,7 +1,7 @@
 /* Hayat Healthcare — Patient & Family Education Hub · v13 */
 'use strict';
 
-const CONTENT_VERSION = '13.4';
+const CONTENT_VERSION = '13.5';
 
 /* ---------------- Runtime config (config.json next to index.html) ----------------
    apiBase absent or ""  => the API lives on this same origin (the worker, localhost, a LAN preview)
@@ -616,7 +616,7 @@ function viewLibrary() {
   const g = GROUPS[state.lib.group];
   return `<section class="page-head"><div class="wrap">${g ? `<div class="cat-head"><span class="bubble-ring" style="--c:${g.color}"><span>${esc(g.icon)}</span></span><div><span class="kicker" style="color:#9BE3FF">${esc(T('libraryTitle'))}</span><h1>${esc(L(g))}</h1></div></div>` : `<h1>${esc(T('libraryTitle'))}</h1>`}<p>${esc(T('libraryLead'))}</p></div></section>
   <section class="wrap page-tools">
-    <label class="searchbar">${icon.search}<input id="libQ" type="search" value="${esc(state.lib.q)}" placeholder="${esc(T('libSearch'))}" autocomplete="off"><button class="clear" type="button" id="libClear" aria-label="${esc(T('clear'))}" ${state.lib.q ? '' : 'hidden'}>×</button></label>
+    <label class="searchbar">${icon.search}<input id="libQ" type="search" value="${esc(state.lib.q)}" placeholder="${esc(T('libSearch'))}" aria-label="${esc(T('libSearch'))}" autocomplete="off"><button class="clear" type="button" id="libClear" aria-label="${esc(T('clear'))}" ${state.lib.q ? '' : 'hidden'}>×</button></label>
     <div class="filters" role="group">${[['all', { ar: T('all'), en: T('all'), icon: '✦' }], ...Object.entries(GROUPS)].map(([id, gg]) => `<button class="filter${state.lib.group === id && !state.lib.savedOnly ? ' active' : ''}" type="button" data-group="${id}"><span aria-hidden="true">${esc(gg.icon)}</span>${esc(L(gg))}<small>${counts(id)}</small></button>`).join('')}<button class="filter${state.lib.savedOnly ? ' active' : ''}" type="button" id="savedOnly">★ ${esc(T('saved'))}<small>${state.saved.size}</small></button></div>
     <div id="libOut">${libraryOut(res)}</div>
   </section>`;
@@ -637,7 +637,7 @@ function viewVideos() {
   const feat = list[0];
   return `<section class="page-head"><div class="wrap"><h1>${esc(T('videosTitle'))}</h1><p>${esc(T('videosLead'))}</p></div></section>
   <section class="wrap page-tools">
-    <label class="searchbar">${icon.search}<input id="vidQ" type="search" value="${esc(state.vid.q)}" placeholder="${esc(T('vSearch'))}" autocomplete="off"></label>
+    <label class="searchbar">${icon.search}<input id="vidQ" type="search" value="${esc(state.vid.q)}" placeholder="${esc(T('vSearch'))}" aria-label="${esc(T('vSearch'))}" autocomplete="off"></label>
     <div class="filters">${[['all', T('all')], ...specs.map(s => [s, L(SPECIALTIES[s])])].map(([id, l]) => `<button class="filter${state.vid.spec === id ? ' active' : ''}" type="button" data-spec="${esc(id)}">${esc(l)}</button>`).join('')}</div>
     ${feat ? `<button class="featured-video reveal" type="button" data-video="${esc(feat.id)}" style="margin-top:8px">${videoPoster(feat) ? `<img src="${esc(videoPoster(feat))}" alt="" referrerpolicy="no-referrer">` : '<div style="aspect-ratio:16/9"></div>'}<span class="play" aria-hidden="true">${icon.play}</span><div class="fv-in"><small>${esc(T('featured'))} • ${esc(specOf(feat))}</small><h3>${esc(vTitle(feat))}</h3></div></button>` : ''}
     <div class="result-line"><span>${esc(T('videosN')(list.length))}</span></div>
@@ -648,7 +648,7 @@ function viewVideos() {
 function viewDoctors() {
   const list = filteredDoctors();
   return `<section class="page-head"><div class="wrap"><h1>${esc(T('doctorsTitle'))}</h1><p>${esc(T('doctorsLead'))}</p></div></section>
-  <section class="wrap page-tools"><label class="searchbar">${icon.search}<input id="docQ" type="search" value="${esc(state.doc.q)}" placeholder="${esc(T('dSearch'))}" autocomplete="off"></label>
+  <section class="wrap page-tools"><label class="searchbar">${icon.search}<input id="docQ" type="search" value="${esc(state.doc.q)}" placeholder="${esc(T('dSearch'))}" aria-label="${esc(T('dSearch'))}" autocomplete="off"></label>
   <div class="result-line"><span>${esc(T('doctorsN')(list.length))}</span></div>
   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))">${list.map(doctorCard).join('')}</div></section>`;
 }
@@ -696,7 +696,7 @@ function viewVoice(params = new URLSearchParams()) {
     <div class="voice-cta reveal"><div><h2>${esc(T('voiceTitle'))}</h2><p>${esc(T('voiceBody'))}</p><div class="voice-actions" style="margin-top:16px"><button class="btn btn-primary" type="button" data-open-voice>${icon.chat}${esc(T('voiceStart'))}</button></div></div>
     <div class="voice-steps"><div><b>01</b><span>${esc(T('vs1'))}</span></div><div><b>02</b><span>${esc(T('vs2'))}</span></div><div><b>03</b><span>${esc(T('vs3'))}</span></div></div></div>
     <div class="section"><div class="section-head"><div><span class="kicker">${esc(T('voiceTrack'))}</span><h2>${esc(T('trackTitle'))}</h2></div></div>
-      <form id="trackForm" class="searchbar" style="padding:6px 6px 6px 14px">${icon.search}<input id="trackRef" dir="ltr" value="${esc(ref)}" placeholder="${esc(T('trackPh'))}" autocomplete="off" style="text-align:start"><button class="btn btn-navy" type="submit" style="padding:10px 18px">${esc(T('trackBtn'))}</button></form>
+      <form id="trackForm" class="searchbar" style="padding:6px 6px 6px 14px">${icon.search}<input id="trackRef" dir="ltr" value="${esc(ref)}" placeholder="${esc(T('trackPh'))}" aria-label="${esc(T('trackPh'))}" autocomplete="off" style="text-align:start"><button class="btn btn-navy" type="submit" style="padding:10px 18px">${esc(T('trackBtn'))}</button></form>
       <div id="trackOut"></div>
     </div>
     ${voiceHelp()}
