@@ -19,7 +19,7 @@
     if (seen || /^#\/?(topic|video)[\/=]/.test(location.hash) || performance.now() > 3500 || document.hidden) return;
     let en = false; try { en = localStorage.getItem('hh-lang') === '"en"'; } catch { /* Arabic */ }
     const el = html(`<div class="m-splash" aria-hidden="true"><div class="m-splash-in"><img class="m-splash-logo" src="assets/brand/logo-white.svg" alt="" width="360" height="68">
-      <svg viewBox="0 0 400 70"><path pathLength="1" d="M0 40H128Q138 40 144 32T158 40H172L180 48 194 6 208 64 216 40H240Q250 26 262 40H400"/></svg><p>${en ? 'A life well lived' : 'لحياة طيبة'}</p></div></div>`);
+      <svg viewBox="0 0 400 70"><path pathLength="1" d="M0 40H128Q138 40 144 32T158 40H172L180 48 194 6 208 64 216 40H240Q250 26 262 40H400"/></svg><p>${en ? 'Welcome' : 'حياك الله'}<small>${en ? 'A life well lived' : 'لحياة طيبة'}</small></p></div><i class="m-qatt"></i><i class="m-qatt low"></i></div>`);
     const end = () => { el.remove(); removeEventListener('keydown', skip, true); };
     const skip = () => { el.classList.add('m-skip'); setTimeout(end, 190); };
     el.addEventListener('pointerdown', skip, { once: true });
@@ -138,7 +138,7 @@
     let passing = false;
     addEventListener('hashchange', e => {
       const v = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] || 'home';
-      const isView = ['home', 'library', 'videos', 'doctors', 'days', 'voice'].includes(v);
+      const isView = ['home', 'library', 'videos', 'doctors', 'days', 'voice', 'plan', 'privacy'].includes(v);
       if (passing) return;
       if (isView) { fresh = v !== view; view = v; }
       if (!isView || !on() || !document.startViewTransition || document.hidden || document.body.classList.contains('locked')) return;

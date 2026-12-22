@@ -1,7 +1,7 @@
 /* Hayat Healthcare — Patient & Family Education Hub · v13 */
 'use strict';
 
-const CONTENT_VERSION = '13.6';
+const CONTENT_VERSION = '14.0';
 
 /* ---------------- Runtime config (config.json next to index.html) ----------------
    apiBase absent or ""  => the API lives on this same origin (the worker, localhost, a LAN preview)
@@ -26,15 +26,15 @@ function applyConfig(cfg) {
   API = /^https:\/\/[^\s"'<>]+$/i.test(base) || /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(base) ? base : '';
   STATIC = cfg.apiBase === null || (cfg.apiBase === undefined && /\.github\.io$/.test(location.hostname));
   const trial = $('#trialNote'); if (trial) trial.hidden = cfg.trial !== true;
-  const privacy = $('#privacyNote'); if (privacy) privacy.hidden = !trackingOn();
+  const privacy = $('#privacyNote'); if (privacy) privacy.hidden = false;
 }
 
 /* ---------------- Copy ---------------- */
 const copy = {
   ar: {
     skip: 'انتقل إلى المحتوى', navHome: 'الرئيسية', navLibrary: 'المكتبة الصحية', navVideos: 'الفيديوهات', navDoctors: 'الأطباء', navDays: 'يوم بيوم', navVoice: 'صوتك يهمنا',
-    tabHome: 'الرئيسية', tabLibrary: 'المكتبة', tabVideos: 'فيديو', tabDays: 'يوم بيوم', tabVoice: 'صوتك',
-    tagline: 'لحياة طيبة', footer: 'هذه المعلومات للتثقيف ولا تغني عن تقييم الطبيب أو تعليمات فريقك المعالج.', numAmbulance: 'الإسعاف — الهلال الأحمر', numMoh: 'مركز الاستشارات الصحية — وزارة الصحة', footerReview: 'المحتوى مُعدّ للمراجعة السريرية ويُحدَّث باستمرار.', privateMark: 'سرّي',
+    tabHome: 'الرئيسية', tabLibrary: 'المكتبة', tabVideos: 'فيديو', tabDoctors: 'الأطباء', tabDays: 'التقويم', tabVoice: 'صوتك',
+    tagline: 'لحياة طيبة', footer: 'هذه المعلومات للتثقيف ولا تغني عن تقييم الطبيب أو تعليمات فريقك المعالج.', numAmbulance: 'الإسعاف — الهلال الأحمر', numMoh: 'مركز الاستشارات الصحية — وزارة الصحة', footerReview: 'محتوى تثقيفي، والمراجعة السريرية النهائية قيد الإنجاز.', privateMark: 'سرّي',
     morning: 'صباح الخير', evening: 'مساء الخير', heroTitle: 'صحتك تبدأ <em>بمعلومة صح</em>', heroLead: 'موضوعات قصيرة بلهجة قريبة منك، فيديوهات أطبائنا، وتقويم صحي يومي — كل شي في مكان واحد وبدون تسجيل.',
     searchPh: 'وش تبي تعرف اليوم؟ مثال: سكر الحمل، الرضاعة…', search: 'ابحث', topicsN: n => `${n} موضوع`, videosN: n => `${n} فيديو`, doctorsN: n => `${n} طبيب`,
     suggest: ['الولادة الطبيعية', 'القيصرية', 'الرضاعة', 'السكري', 'ضربة الشمس'],
@@ -45,7 +45,7 @@ const copy = {
     journeyTitle: 'رحلة الأم والطفل', journeySub: 'من أول متابعة للحمل إلى أول رضعة — خطوة بخطوة.', step: n => `الخطوة ${n}`,
     featuredKicker: 'الأكثر أهمية', featuredTitle: 'مختارات لك', seeAll: 'عرض الكل',
     videosKicker: 'من أطبائنا', videosTitle: 'فيديوهات تثقيفية', doctorsKicker: 'فريق الرعاية', doctorsTitle: 'تعرّف على أطبائنا',
-    voiceKicker: 'صوت المريض', voiceTitle: 'رأيك يوصل للمسؤول مباشرة', voiceBody: 'داخل المستشفى؟ بلّغنا فورًا مع رقم الغرفة. بعد الخروج؟ شاركنا تجربتك. وإذا عجبك شي، قل لنا نشكر الفريق.', voiceStart: 'أرسل رسالتك', voiceTrack: 'تابع رسالتك', vs1: 'ترسل', vs2: 'نراجعها بسرعة', vs3: 'نتابع وننهي',
+    voiceKicker: 'صوت المريض', voiceTitle: 'رأيك يوصل لفريق تجربة المريض', voiceBody: 'داخل المستشفى؟ بلّغنا فورًا مع رقم الغرفة. بعد الخروج؟ شاركنا تجربتك. وإذا عجبك شي، قل لنا نشكر الفريق.', voiceStart: 'أرسل رسالتك', voiceTrack: 'تابع رسالتك', vs1: 'ترسل', vs2: 'نراجعها', vs3: 'نتابع وننهي',
     sosKicker: 'أرقام مهمة', sosTitle: 'في الطوارئ لا تنتظر', sos997: 'الإسعاف — الهلال الأحمر', sos937: 'استشارات صحية 24 ساعة', sos911: 'الطوارئ الموحد', sosNurse: 'داخل المستشفى: زر النداء',
     libraryTitle: 'المكتبة الصحية', libraryLead: 'اختر موضوعك واقرأه على شكل قصص قصيرة، اختبر فهمك، واحفظه على جهازك.', libSearch: 'ابحث باسم المرض أو العملية أو العرض', all: 'الكل', saved: 'محفوظاتي', results: n => `${n} موضوع`, more: n => `عرض المزيد (${n})`, noResults: 'ما لقينا نتيجة', noResultsHint: 'جرّب كلمة ثانية أو اختر تصنيف.', clear: 'مسح',
     minutes: n => `${n} دقائق`, stories: n => `${n} شرائح`, startStory: 'ابدأ',
@@ -59,11 +59,11 @@ const copy = {
     videosLead: 'اسمع من أطبائنا مباشرة. اختر التخصص وشغّل الفيديو داخل المنصة.', vSearch: 'ابحث باسم الطبيب أو التخصص', featured: 'فيديو مميز', watch: 'شاهد', upNext: 'التالي', relatedTopics: 'اقرأ أكثر عن', aboutDoctor: 'عن الطبيب',
     doctorsLead: 'تعرّف على أطباء الحياة للرعاية الصحية وتخصصاتهم.', dSearch: 'ابحث باسم الطبيب أو التخصص', hasVideo: 'له فيديو',
     daysTitle: 'يوم بيوم — التقويم الصحي', daysLead: 'كل يوم له رسالة صحية. تعرّف على الأيام والأسابيع العالمية والمناسبات الصحية وارتباطها بصحتك.', next14: 'الأيام القادمة', nothingToday: 'ما فيه مناسبة صحية مسجلة لهذا اليوم — شوف القادم.', allMonths: 'كل الشهور', wk: 'أسبوع', mo: 'شهر', dy: 'يوم', from: 'من', to: 'إلى',
-    voiceTitleFull: 'صوتك يهمنا', voiceLead: 'شكوى، اقتراح أو شكر — رسالتك تصل للمسؤول مباشرة ونتابعها حتى تنتهي.', trackTitle: 'تابع حالة رسالتك', trackPh: 'اكتب الرقم المرجعي مثل HNH-261202-AB12CD', trackBtn: 'تحقق', trackNotFound: 'ما لقينا رسالة بهذا الرقم. تأكد منه وحاول مرة ثانية.', trackErr: 'تعذر التحقق الآن، حاول بعد شوي.',
+    voiceTitleFull: 'صوتك يهمنا', voiceLead: 'شكوى، اقتراح أو شكر — رسالتك تصل لفريق تجربة المريض ونتابعها حتى تنتهي.', trackTitle: 'تابع حالة رسالتك', trackPh: 'اكتب الرقم المرجعي مثل HNH-261202-AB12CD', trackBtn: 'تحقق', trackNotFound: 'ما لقينا رسالة بهذا الرقم. تأكد منه وحاول مرة ثانية.', trackErr: 'تعذر التحقق الآن، حاول بعد شوي.',
     st: { received: 'استلمنا رسالتك', in_progress: 'قيد المتابعة', resolved: 'تم الحل', closed: 'مغلقة' }, lastUpdate: 'آخر تحديث',
     w1: 'وين أنت الحين؟', w1s: 'نختار لك المسار الأنسب.', w2: 'رسالتك عن وش؟', w2s: 'اختر أقرب تصنيف.', w3: 'احكِ لنا', w3s: 'التفاصيل تساعدنا نخدمك أسرع.', w4: 'كيف نتواصل معك؟', w4s: 'اختياري — نحترم خصوصيتك.',
     stages: {
-      urgent_inpatient: ['أنا منوّم وأحتاج تدخل الآن', 'بلاغ عاجل يوصل للمشرف فورًا', '🚨'],
+      urgent_inpatient: ['أنا منوّم وأحتاج تدخل الآن', 'يظهر لفريق تجربة المريض كبلاغ عاجل', '🚨'],
       inpatient: ['أنا منوّم — ملاحظة غير عاجلة', 'نتابعها خلال إقامتك', '🛏️'],
       outpatient: ['زيارة عيادة أو طوارئ', 'تجربة مراجعة اليوم أو قريبًا', '🏥'],
       after_discharge: ['بعد الخروج من المستشفى', 'شكوى أو اقتراح للمتابعة', '🏠']
@@ -75,20 +75,20 @@ const copy = {
     },
     room: 'رقم الغرفة', roomPh: 'مثال: 312', details: 'اكتب اللي صار أو اقتراحك', detailsPh: 'اذكر المكان والوقت واللي تحتاجه…', detailsHint: 'لا تكتب معلومات طبية حساسة غير ضرورية.', complimentPh: 'مين تحب تشكر؟ وش اللي عجبك؟',
     rate: 'تقييمك العام للتجربة', faces: ['سيئة', 'ضعيفة', 'مقبولة', 'جيدة', 'ممتازة'], attach: 'أرفق صورة أو فيديو أو رسالة صوتية (اختياري)', pick: 'اختر ملف', rec: 'سجّل صوتك', recStop: 'إيقاف التسجيل', recOn: 'جارٍ التسجيل…', recReady: 'تم تجهيز التسجيل الصوتي', recNA: 'التسجيل الصوتي غير مدعوم هنا', micDenied: 'ما قدرنا نشغّل المايك. اسمح بالوصول وحاول مرة ثانية.', noFile: 'ما اخترت ملف', tooBig: 'حجم الملف أكبر من المسموح (الصورة 10MB، الفيديو/الصوت 40MB).',
-    name: 'الاسم (اختياري)', namePh: 'الاسم اللي تحب نناديك فيه', phone: 'رقم الجوال (اختياري)', phonePh: '05xxxxxxxx', consent: 'أوافق على استخدام البيانات والمرفق لمراجعة رسالتي والتواصل معي بخصوصها.',
+    name: 'الاسم (اختياري)', namePh: 'الاسم اللي تحب نناديك فيه', phone: 'رقم الجوال (اختياري)', phonePh: '05xxxxxxxx', consent: 'أوافق أن يستخدم فريق تجربة المريض رسالتي وأي صورة أو تسجيل أرفقته وبيانات التواصل لمتابعتها، وتُحفظ كما في صفحة الخصوصية. أرجو عدم تصوير أشخاص آخرين.',
     back: 'رجوع', cont: 'متابعة', send: 'إرسال آمن', sending: 'جارٍ الإرسال…', needStage: 'اختر وين أنت الحين.', needCat: 'اختر تصنيف الرسالة.', needRoom: 'اكتب رقم الغرفة للبلاغ العاجل.', needDetails: 'اكتب تفاصيل أكثر (10 أحرف على الأقل).', needConsent: 'لازم توافق على استخدام البيانات عشان نقدر نتابع.', sendErr: 'تعذر الإرسال الآن. تأكد من الاتصال وحاول مرة ثانية.',
-    okTitle: 'وصلت رسالتك ✓', okBody: 'احتفظ بالرقم المرجعي عشان تتابع حالتها.', okUrgent: 'بلاغك العاجل وصل للمشرف الآن. إذا الوضع طبي طارئ اضغط زر النداء فورًا.', copy: 'نسخ', another: 'رسالة جديدة', trackIt: 'تابع الحالة', thanks: 'شكرًا لأنك ساعدتنا نتحسن 💙',
+    okTitle: 'وصلت رسالتك ✓', okBody: 'احتفظ بالرقم المرجعي عشان تتابع حالتها.', okUrgent: 'وصل بلاغك ومعلَّم عاجل لفريق تجربة المريض. إذا تحتاج مساعدة الآن أو الوضع طبي، اضغط زر النداء أو كلّم التمريض فورًا.', copy: 'نسخ', another: 'رسالة جديدة', trackIt: 'تابع الحالة', thanks: 'شكرًا لأنك ساعدتنا نتحسن 💙',
     safety: 'هذه الخدمة لملاحظات الخدمة والرعاية، وليست بديلًا عن طلب المساعدة الطبية. في الحالة الطبية الطارئة اضغط زر النداء أو اطلب التمريض فورًا.',
     offline: 'الاتصال ضعيف — نعرض لك النسخة المحفوظة', online: 'رجع الاتصال',
-    footerPrivacy: 'نقيس الزيارات بشكل مجهول، بدون ما نعرف هويتك.', trialNote: 'نسخة تجريبية للمراجعة.', announceLabel: 'إعلان من المستشفى', dismiss: 'إخفاء الإعلان',
+    footerPrivacy: 'نقيس الزيارات بشكل مجهول، بدون ما نعرف هويتك.', privacyLink: 'خصوصيتك وكيف نحمي بياناتك', trialNote: 'نسخة تجريبية للمراجعة.', announceLabel: 'إعلان من المستشفى', dismiss: 'إخفاء الإعلان',
     callHospital: 'اتصل بالمستشفى', whatsapp: 'واتساب المستشفى', emailUs: 'راسلنا بالبريد', call937: 'اتصل على 937', hospitalReply: 'رد المستشفى', videoNA: 'الفيديو غير متاح الآن', openVideo: 'افتح الفيديو',
     soonTitle: 'الإرسال الإلكتروني يفتح قريبًا', soonBody: 'ما نقدر نستقبل الرسائل من هذي الصفحة حاليًا. صوتك يهمنا، وتقدر توصله الآن بهذي الطرق:', soonNurse: 'داخل المستشفى', soonNurseHint: 'كلّم التمريض أو اضغط زر النداء', soonRelations: 'علاقات المرضى', soonRelationsHint: 'اسأل الاستقبال عن مكتب علاقات المرضى', soonMoh: '937 — وزارة الصحة', soonMohHint: 'للشكاوى والاستشارات الصحية على مدار الساعة', soonTrack: 'متابعة الرسائل تفتح مع الإرسال الإلكتروني قريبًا. إذا سبق وكلّمتنا، اسأل علاقات المرضى عن طلبك أو اتصل على 937.', soonMore: 'كيف توصّل صوتك الآن؟',
     groups: {}
   },
   en: {
     skip: 'Skip to content', navHome: 'Home', navLibrary: 'Health library', navVideos: 'Videos', navDoctors: 'Doctors', navDays: 'Day by day', navVoice: 'Your voice',
-    tabHome: 'Home', tabLibrary: 'Library', tabVideos: 'Videos', tabDays: 'Day by day', tabVoice: 'Voice',
-    tagline: 'A Life Well Lived', footer: 'This information is educational and does not replace your doctor’s assessment or your care team’s instructions.', numAmbulance: 'Ambulance — Red Crescent', numMoh: 'MOH health advice line', footerReview: 'Content prepared for clinical review and updated regularly.', privateMark: 'Private',
+    tabHome: 'Home', tabLibrary: 'Library', tabVideos: 'Videos', tabDoctors: 'Doctors', tabDays: 'Calendar', tabVoice: 'Voice',
+    tagline: 'A Life Well Lived', footer: 'This information is educational and does not replace your doctor’s assessment or your care team’s instructions.', numAmbulance: 'Ambulance — Red Crescent', numMoh: 'MOH health advice line', footerReview: 'Educational content; final clinical review is in progress.', privateMark: 'Private',
     morning: 'Good morning', evening: 'Good evening', heroTitle: 'Your health starts with <em>the right information</em>', heroLead: 'Short, friendly topics, videos from our doctors and a daily health calendar — all in one place, no sign-in.',
     searchPh: 'What would you like to learn? e.g. gestational diabetes…', search: 'Search', topicsN: n => `${n} topics`, videosN: n => `${n} videos`, doctorsN: n => `${n} doctors`,
     suggest: ['Normal birth', 'C-section', 'Breastfeeding', 'Diabetes', 'Heat stroke'],
@@ -117,7 +117,7 @@ const copy = {
     st: { received: 'Message received', in_progress: 'In progress', resolved: 'Resolved', closed: 'Closed' }, lastUpdate: 'Last update',
     w1: 'Where are you now?', w1s: 'We’ll pick the right path.', w2: 'What is it about?', w2s: 'Choose the closest category.', w3: 'Tell us more', w3s: 'Details help us act faster.', w4: 'How can we reach you?', w4s: 'Optional — we respect your privacy.',
     stages: {
-      urgent_inpatient: ['I’m admitted and need help now', 'Urgent report goes to the supervisor', '🚨'],
+      urgent_inpatient: ['I’m admitted and need help now', 'Flagged as urgent for the patient experience team', '🚨'],
       inpatient: ['I’m admitted — not urgent', 'We follow up during your stay', '🛏️'],
       outpatient: ['Clinic or ER visit', 'Today’s or a recent visit', '🏥'],
       after_discharge: ['After leaving hospital', 'Complaint or suggestion for follow-up', '🏠']
@@ -129,12 +129,12 @@ const copy = {
     },
     room: 'Room number', roomPh: 'e.g. 312', details: 'Tell us what happened or your idea', detailsPh: 'Mention the place, time and what you need…', detailsHint: 'Please avoid unnecessary sensitive medical details.', complimentPh: 'Who would you like to thank, and what did you like?',
     rate: 'Overall experience', faces: ['Bad', 'Poor', 'OK', 'Good', 'Excellent'], attach: 'Attach a photo, video or voice note (optional)', pick: 'Choose file', rec: 'Record voice', recStop: 'Stop recording', recOn: 'Recording…', recReady: 'Voice note ready', recNA: 'Voice recording is not supported here', micDenied: 'The microphone could not start. Allow access and try again.', noFile: 'No file selected', tooBig: 'File too large (image 10MB, video/audio 40MB).',
-    name: 'Name (optional)', namePh: 'What should we call you', phone: 'Mobile (optional)', phonePh: '05xxxxxxxx', consent: 'I agree to the use of these details and attachment to review my message and contact me about it.',
+    name: 'Name (optional)', namePh: 'What should we call you', phone: 'Mobile (optional)', phonePh: '05xxxxxxxx', consent: 'I agree that the patient experience team may use my message, any photo or recording I attach, and my contact details to follow it up, kept as described on the privacy page. Please do not photograph other people.',
     back: 'Back', cont: 'Continue', send: 'Send securely', sending: 'Sending…', needStage: 'Choose where you are now.', needCat: 'Choose a category.', needRoom: 'Enter your room number for an urgent report.', needDetails: 'Add more details (at least 10 characters).', needConsent: 'Please agree so we can follow up.', sendErr: 'Could not send now. Check your connection and try again.',
-    okTitle: 'Message received ✓', okBody: 'Keep the reference number to track it.', okUrgent: 'Your urgent report has reached the supervisor. For a medical emergency press the call button now.', copy: 'Copy', another: 'New message', trackIt: 'Track status', thanks: 'Thank you for helping us improve 💙',
+    okTitle: 'Message received ✓', okBody: 'Keep the reference number to track it.', okUrgent: 'Your report arrived and is flagged urgent for the patient experience team. If you need help now or it is medical, press the call button or speak to the nurse right away.', copy: 'Copy', another: 'New message', trackIt: 'Track status', thanks: 'Thank you for helping us improve 💙',
     safety: 'This service is for care and service feedback and does not replace urgent medical help. In a medical emergency press the call button or call your nurse right away.',
     offline: 'Weak connection — showing the saved copy', online: 'Back online',
-    footerPrivacy: 'Visits are counted anonymously, without identifying you.', trialNote: 'Trial version for review.', announceLabel: 'Hospital announcement', dismiss: 'Dismiss announcement',
+    footerPrivacy: 'Visits are counted anonymously, without identifying you.', privacyLink: 'Your privacy and how we protect your data', trialNote: 'Trial version for review.', announceLabel: 'Hospital announcement', dismiss: 'Dismiss announcement',
     callHospital: 'Call the hospital', whatsapp: 'Hospital WhatsApp', emailUs: 'Email us', call937: 'Call 937', hospitalReply: 'Reply from the hospital', videoNA: 'This video is not available right now', openVideo: 'Open the video',
     soonTitle: 'Online messages open soon', soonBody: 'This page cannot receive messages yet. Your voice matters, and you can reach us now in these ways:', soonNurse: 'In the hospital', soonNurseHint: 'Speak to your nurse or press the call button', soonRelations: 'Patient relations', soonRelationsHint: 'Ask reception for the patient relations office', soonMoh: '937 — Ministry of Health', soonMohHint: 'Complaints and health advice, 24 hours a day', soonTrack: 'Message tracking opens together with online messages. If you have already spoken to us, ask patient relations or call 937.', soonMore: 'How to reach us now',
     groups: {}
@@ -182,6 +182,12 @@ const FEATURED = ['normal-delivery', 'cesarean-recovery', 'breastfeeding-first-h
 const JOURNEY = ['antenatal-care', 'pregnancy-warning-signs', 'labor-signs', 'normal-delivery', 'cesarean-recovery', 'breastfeeding-first-hour', 'newborn-care', 'postpartum-care'];
 
 /* ---------------- State & helpers ---------------- */
+// Broken images fall back without inline handlers, so the page can run under a strict Content-Security-Policy.
+document.addEventListener('error', e => {
+  const img = e.target; if (!(img instanceof HTMLImageElement) || !img.dataset.fb) return;
+  const mode = img.dataset.fb; delete img.dataset.fb;
+  if (mode === 'remove') { img.parentElement?.querySelector('.initials')?.style.removeProperty('display'); img.remove(); } else if (mode === 'hide') img.style.visibility = 'hidden'; else img.src = 'assets/brand/placeholder.svg';
+}, true);
 const store = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage full */ } }
@@ -230,7 +236,7 @@ const IDLE_MS = 30 * 60000; // after half an hour away, coming back is a new vis
 const visit = { sid: '', src: 'direct', ret: false };
 // "?nostat=1" switches counting off on a staff phone ("?nostat=0" switches it back on).
 { const asked = new URLSearchParams(location.search).get('nostat'); if (asked === '1' || asked === '0') { store.set('hh-nostat', asked === '1'); } }
-function trackingOn() { return !STATIC && navigator.doNotTrack !== '1' && !navigator.webdriver && store.get('hh-nostat') !== true; }
+function trackingOn() { return !STATIC && navigator.doNotTrack !== '1' && navigator.globalPrivacyControl !== true && !navigator.webdriver && store.get('hh-nostat') !== true; }
 // Nothing is sent until a person is really there: a touch, a scroll, or three seconds with the page visible.
 let humanHere = false; let waiting = [];
 function sendTrack(url, body) {
@@ -307,7 +313,7 @@ const safeUrl = u => { const x = String(u || '').trim(); return /^https:\/\//i.t
 // Managed content may point at the server ("/…" paths): those belong to the API host, not to this page.
 function mediaUrl(u) { const x = safeUrl(u); return x.startsWith('/') ? (STATIC ? '' : API + x) : x; }
 function keyUrl(key) { return STATIC || !key ? '' : `${API}/api/media/${String(key).split('/').map(encodeURIComponent).join('/')}`; }
-function imgTag(src, alt = '', cls = '', extra = '') { return `<img ${cls ? `class="${cls}"` : ''} src="${esc(src)}" alt="${esc(alt)}" ${/loading=/.test(extra) ? '' : 'loading="lazy" '}decoding="async" ${extra} onerror="this.onerror=null;this.src='assets/brand/placeholder.svg'">`; }
+function imgTag(src, alt = '', cls = '', extra = '') { return `<img ${cls ? `class="${cls}"` : ''} src="${esc(src)}" alt="${esc(alt)}" ${/loading=/.test(extra) ? '' : 'loading="lazy" '}decoding="async" ${extra} data-fb="placeholder">`; }
 function initials(name) { const c = String(name || '').replace(/^(?:د\.?|دكتور|dr\.?)\s*/i, '').trim().split(/\s+/); return (c.length > 1 ? c[0][0] + c[c.length - 1][0] : (c[0] || '').slice(0, 2)).toUpperCase(); }
 function doctorPhoto(d) { return keyUrl(d.photoKey) || state.media.doctors?.[d.id]?.portrait || mediaUrl(d.photoUrl); }
 function videoPoster(v) {
@@ -489,14 +495,14 @@ function topicCard(t) {
 function videoCard(v) {
   const p = videoPoster(v); const d = doctorForVideo(v);
   return `<button class="vcard reveal" type="button" data-video="${esc(v.id)}">
-    <div class="vcard-media">${p ? `<img src="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="initials" aria-hidden="true" style="${p ? 'display:none' : ''}">${esc(initials(d ? dName(d) : vTitle(v)))}</span><span class="play" aria-hidden="true">${icon.play}</span></div>
+    <div class="vcard-media">${p ? `<img src="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="remove">` : ''}<span class="initials" aria-hidden="true" style="${p ? 'display:none' : ''}">${esc(initials(d ? dName(d) : vTitle(v)))}</span><span class="play" aria-hidden="true">${icon.play}</span></div>
     <div class="vcard-body"><span>${esc(specOf(v))}</span><h3>${esc(vTitle(v))}</h3></div>
   </button>`;
 }
 function doctorCard(d) {
   const p = doctorPhoto(d); const n = dName(d); const hv = videosForDoctor(d).length;
   return `<button class="dcard reveal" type="button" data-doctor="${esc(d.id)}">
-    <div class="portrait"><span aria-hidden="true">${esc(initials(dName(d)))}</span>${p ? `<img src="${esc(p)}" alt="${esc(n)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div>
+    <div class="portrait"><span aria-hidden="true">${esc(initials(dName(d)))}</span>${p ? `<img src="${esc(p)}" alt="${esc(n)}" loading="lazy" referrerpolicy="no-referrer" data-fb="remove">` : ''}</div>
     <h3>${esc(n)}</h3><p>${esc(dSpec(d))}</p>${state.view === 'doctors' ? highlightChips(d, 3) : ''}${hv ? `<span class="has-video">${icon.play}${esc(T('hasVideo'))}</span>` : ''}
   </button>`;
 }
@@ -514,8 +520,158 @@ function eventCard(item, opts = {}) {
 }
 
 /* ---------------- Views ---------------- */
+/* ---------------- Room codes, reading plans and reading comfort ----------------
+   A room code opens "#/r/312". Whatever follows the # is never sent to a server, so the room number stays on this phone:
+   it is not in the statistics, and staff see it only when the patient sends a message with it. */
+const ROOM = /^[A-Za-z0-9-]{1,10}$/;
+const room = { get: () => { const r = session.get('hh-room') || ''; return ROOM.test(r) ? r : ''; }, set: r => session.set('hh-room', ROOM.test(r) ? r : '') };
+
+const PLANS = {
+  stay: { c: '#0078BF', icon: '🛏️', ar: ['أنا منوّم الآن', 'أساسيات تحميك وتريحك طول إقامتك'], en: ['I am admitted now', 'The essentials for a safe, comfortable stay'], topics: ['first-day-in-hospital', 'patient-safety', 'iv-line-care', 'fall-prevention', 'questions-for-your-doctor', 'fasting-before-tests', 'patient-rights'] },
+  surgery: { c: '#002E5A', icon: '🏥', ar: ['عندي عملية', 'قبل العملية وبعدها، خطوة بخطوة'], en: ['I am having surgery', 'Before and after, step by step'], topics: ['before-surgery', 'anesthesia', 'pain-after-surgery', 'breathing-exercises', 'wound-care', 'blood-clot-prevention', 'discharge-home'] },
+  pregnancy: { c: '#C2417F', icon: '🤰', ar: ['حامل', 'متابعة، تغذية، وعلامات لا تنتظر'], en: ['I am pregnant', 'Check-ups, food and warning signs'], topics: ['antenatal-care', 'pregnancy-nutrition', 'pregnancy-warning-signs', 'fetal-movements', 'labor-signs', 'normal-delivery'] },
+  newborn: { c: '#0E8A68', icon: '👶', ar: ['ولدت، ومعي مولود', 'أول أيامك أنت وصغيرك'], en: ['I have a newborn', 'First days for you and your baby'], topics: ['postpartum-care', 'breastfeeding-first-hour', 'newborn-care', 'newborn-jaundice', 'safe-sleep', 'baby-vaccines'] },
+  diabetes: { c: '#B3261E', icon: '🩸', ar: ['عندي سكري', 'السكر، القدم، العين، ورمضان'], en: ['I have diabetes', 'Sugar, feet, eyes and Ramadan'], topics: ['type2-diabetes', 'insulin-use', 'hypoglycemia', 'diabetic-foot', 'diabetic-eye-disease', 'ramadan-fasting-chronic'] },
+  heart: { c: '#A8323A', icon: '❤️', ar: ['القلب والضغط', 'اعرف أرقامك واحمِ قلبك'], en: ['Heart and blood pressure', 'Know your numbers, protect your heart'], topics: ['hypertension', 'high-cholesterol', 'coronary-heart-disease', 'heart-attack', 'blood-thinners', 'quit-smoking-shisha'] },
+  chest: { c: '#0F7C8A', icon: '🫁', ar: ['الصدر والتنفس', 'ربو، انسداد رئوي، والتهابات'], en: ['Chest and breathing', 'Asthma, COPD and infections'], topics: ['asthma', 'copd', 'respiratory-infections', 'flu-vaccine', 'home-oxygen', 'quit-smoking-shisha'] },
+  kidney: { c: '#5B4BC4', icon: '💧', ar: ['الكلى والغسيل', 'حافظ على كليتك وافهم الغسيل'], en: ['Kidneys and dialysis', 'Protect your kidneys, understand dialysis'], topics: ['chronic-kidney-disease', 'dialysis', 'hypertension', 'kidney-stones', 'medication-safety'] },
+  child: { c: '#8F5B00', icon: '🧸', ar: ['طفلي مريض', 'تعامل بثقة، واعرف متى تطلب مساعدة'], en: ['My child is ill', 'Care with confidence, know when to get help'], topics: ['child-hospital-stay', 'child-fever', 'diarrhea-dehydration', 'bronchiolitis-rsv', 'child-asthma', 'febrile-seizure'] },
+  carer: { c: '#36648B', icon: '🤝', ar: ['مرافق أو أعتني بمريض', 'رعاية آمنة له وراحة لك'], en: ['I care for a patient', 'Safe care for them, rest for you'], topics: ['companion-guide', 'safe-transfers', 'pressure-injury', 'swallowing-difficulty', 'dementia-care', 'caregiver-wellbeing'] },
+  home: { c: '#0E7A5C', icon: '🏠', ar: ['بطلع للبيت قريب', 'قبل ما تطلع: تأكد من هذي'], en: ['Going home soon', 'Check these before you leave'], topics: ['discharge-home', 'medication-safety', 'wound-care', 'your-care-plan', 'when-to-go-er', 'healthy-eating'] }
+};
+const PT = {
+  ar: { showLbl: 'تعرّف على المنصة', pause: 'إيقاف الحركة', play: 'تشغيل الحركة', try: 'جرّب تبحث عن', allCases: n => `كل الحالات (${n})`, kicker: 'خطتي', title: 'اختر اللي يناسبك', sub: 'اختر حالتك ونرتب لك مواضيع قصيرة تبدأ بالأهم. كل موضوع كم دقيقة بس.', mine: 'خطتك', next: 'التالي في خطتك', start: 'ابدأ الآن', cont: 'كمّل', done: n => `خلّصت خطتك كاملة، ${n} مواضيع. ما شاء الله عليك!`, prog: (a, b) => `قرأت ${a} من ${b}`, change: 'غيّر الخطة', all: 'كل الخطط', read: 'قرأته', step: 'الخطوة', local: 'خطتك وتقدمك محفوظين في جوالك فقط، ما نشوفهم.', reset: 'امسح تقدمي', resetDone: 'تم مسح التقدم', saved: 'تم، هذا من خطتك ✓',
+    room: r => `غرفة ${r}`, roomHi: 'الله يشفيك ويعافيك', roomSub: 'كل اللي تحتاجه وأنت على سريرك', rNow: 'أحتاج شي الآن', rNowS: 'تنبيه لفريق تجربة المريض', rSay: 'ملاحظة أو شكر', rSayS: 'رأيك يوصل للفريق', rPlan: 'افهم حالتي', rPlanS: 'مواضيع قصيرة لك', rHome: 'قبل ما أطلع', rHomeS: 'تأكد من خطوات الخروج', bell: 'حالة طبية أو ألم شديد؟ اضغط زر النداء جنب سريرك فورًا.', notRoom: 'مو غرفتي',
+    gist: 'الزبدة في نص دقيقة', gDo: 'سوِّ:', gAvoid: 'تجنّب:', gHelp: 'اطلب مساعدة إذا لاحظت:', teach: 'قبل ما تقابل طبيبك', teachS: 'ثلاثة أسئلة تعطيك الصورة كاملة. اسألها بدون إحراج:', q: ['وش مشكلتي الأساسية؟', 'وش المطلوب مني أسويه؟', 'ليش مهم إني أسويه؟'], back: 'جرّب تشرح الموضوع لأحد من أهلك بكلامك. إذا وقفت عند نقطة، اسأل عنها ممرضك أو طبيبك.', copyQ: 'انسخ الأسئلة', wa: 'أرسلها واتساب', size: 'تكبير الخط', sizes: ['حجم الخط: عادي', 'حجم الخط: كبير', 'حجم الخط: كبير جدًا'],
+    quickS: 'اختصر على نفسك، اضغط اللي ينطبق:', roomKnown: 'عبّيناها من كود الغرفة، عدّلها إذا تغيّرت.', solvedQ: 'هل انحلت مشكلتك فعلًا؟', yes: 'إي، انحلت', no: 'لا، ما انحلت', yesOk: 'الحمد لله! شكرًا إنك طمنتنا.', noOk: 'وصلنا ردك وفتحنا رسالتك من جديد، والفريق بيرجع يتابعها.', vErr: 'تعذر إرسال ردك، حاول بعد شوي.' },
+  en: { showLbl: 'Get to know the portal', pause: 'Pause the slides', play: 'Play the slides', try: 'Try searching for', allCases: n => `All cases (${n})`, kicker: 'My plan', title: 'Choose what fits you', sub: 'Choose what fits you and we will order short topics, most important first. Each takes a few minutes.', mine: 'Your plan', next: 'Next in your plan', start: 'Start now', cont: 'Continue', done: n => `You finished your whole plan, ${n} topics. Well done!`, prog: (a, b) => `${a} of ${b} read`, change: 'Change plan', all: 'All plans', read: 'Read', step: 'Step', local: 'Your plan and progress stay on this phone only. We cannot see them.', reset: 'Clear my progress', resetDone: 'Progress cleared', saved: 'Done, that is one from your plan ✓',
+    room: r => `Room ${r}`, roomHi: 'We wish you a quick recovery', roomSub: 'Everything you need, from your bed', rNow: 'I need something now', rNowS: 'Alerts the patient experience team', rSay: 'Feedback or thanks', rSayS: 'Goes to the team', rPlan: 'Understand my condition', rPlanS: 'Short topics for you', rHome: 'Before I leave', rHomeS: 'Check your discharge steps', bell: 'Medical problem or severe pain? Press the call bell by your bed right away.', notRoom: 'Not my room',
+    gist: 'The gist in 30 seconds', gDo: 'Do:', gAvoid: 'Avoid:', gHelp: 'Get help if you notice:', teach: 'Before you see your doctor', teachS: 'Three questions that give you the full picture. Never be shy to ask them:', q: ['What is my main problem?', 'What do I need to do?', 'Why is it important for me to do this?'], back: 'Try explaining this topic to a family member in your own words. If you get stuck, ask your nurse or doctor about that part.', copyQ: 'Copy the questions', wa: 'Send by WhatsApp', size: 'Text size', sizes: ['Text size: normal', 'Text size: large', 'Text size: extra large'],
+    quickS: 'Save time, tap what applies:', roomKnown: 'Filled in from the room code. Change it if you moved.', solvedQ: 'Was your problem really solved?', yes: 'Yes, solved', no: 'No, not solved', yesOk: 'Glad to hear it. Thank you for letting us know.', noOk: 'We have your answer and reopened your message. The team will follow it up again.', vErr: 'Your answer could not be sent. Please try again shortly.' }
+};
+const P = k => PT[state.lang][k];
+const readSet = () => new Set(store.get('hh-read', []));
+const planTopics = id => (PLANS[id]?.topics || []).map(t => state.byId.get(t)).filter(Boolean);
+const myPlan = () => { const id = store.get('hh-plan', ''); return PLANS[id] ? id : ''; };
+const nextInPlan = (id, skip = '') => { const done = readSet(); return planTopics(id).find(t => !done.has(t.id) && t.id !== skip); };
+/** Called when a patient reaches the last slide of a topic. */
+function markRead(id) {
+  const done = readSet(); if (done.has(id)) return;
+  done.add(id); store.set('hh-read', [...done]);
+  const slot = $('#planNext'); if (slot) slot.innerHTML = planNextHTML(id);
+  if (PLANS[myPlan()]?.topics.includes(id)) toast(P('saved'));
+}
+function planCard(id) {
+  const p = PLANS[id]; const list = planTopics(id); const done = readSet(); const n = list.filter(t => done.has(t.id)).length;
+  return `<a class="plan-card reveal" href="#/plan/${id}" style="--c:${p.c}"><span class="plan-pic">${list[0] ? imgTag(topicImg(list[0]), '') : ''}<i aria-hidden="true">${p.icon}</i></span><b>${esc(p[state.lang][0])}</b><small>${esc(n ? P('prog')(n, list.length) : p[state.lang][1])}</small></a>`;
+}
+function planRing(n, total) { return `<span class="plan-ring" style="--p:${Math.round(n / Math.max(1, total) * 100)}" role="img" aria-label="${esc(P('prog')(n, total))}"><b aria-hidden="true">${n}/${total}</b></span>`; }
+function planHome() {
+  const id = myPlan();
+  if (!id) return `<section class="wrap section">${sectionHead(P('kicker'), P('title'))}<p class="plan-sub">${esc(P('sub'))}</p><div class="plan-grid">${Object.keys(PLANS).slice(0, 6).map(planCard).join('')}</div><a class="more-btn plan-all" href="#/plan">${esc(P('allCases')(Object.keys(PLANS).length))}</a></section>`;
+  const list = planTopics(id); const done = readSet(); const n = list.filter(t => done.has(t.id)).length; const next = nextInPlan(id);
+  return `<section class="wrap section"><div class="plan-mine reveal" style="--c:${PLANS[id].c}"><div class="plan-mine-top">${planRing(n, list.length)}<div><span class="kicker">${esc(P('mine'))}</span><h2>${esc(PLANS[id][state.lang][0])}</h2></div><a class="plan-link" href="#/plan">${esc(P('change'))}</a></div>
+    ${next ? `<a class="plan-next" href="#/topic/${esc(next.id)}">${imgTag(topicImg(next), '')}<span><small>${esc(P('next'))}</small><b>${esc(L(next.title))}</b><small>${esc(T('minutes')(next.minutes || 3))}</small></span><em>${esc(n ? P('cont') : P('start'))}</em></a>` : `<p class="plan-done">🎉 ${esc(P('done')(list.length))}</p>`}
+    <a class="plan-link" href="#/plan/${id}">${esc(P('step'))} ${Math.min(n + 1, list.length)} / ${list.length}</a></div></section>`;
+}
+function viewPlan(params, id = state.planId) {
+  const p = PLANS[id];
+  if (!p) return `<section class="page-head"><div class="wrap"><span class="kicker" style="color:#9BE3FF">${esc(P('kicker'))}</span><h1>${esc(P('title'))}</h1><p>${esc(P('sub'))}</p></div></section><section class="wrap page-tools"><div class="plan-grid lift">${Object.keys(PLANS).map(planCard).join('')}</div><p class="safety-note calm">🔒 ${esc(P('local'))}</p></section>`;
+  const list = planTopics(id); const done = readSet(); const n = list.filter(t => done.has(t.id)).length; const next = nextInPlan(id);
+  return `<section class="page-head"><div class="wrap plan-head">${planRing(n, list.length)}<div><span class="kicker" style="color:#9BE3FF">${esc(P('mine'))}</span><h1>${p.icon} ${esc(p[state.lang][0])}</h1><p>${esc(p[state.lang][1])}</p></div></div></section>
+  <section class="wrap page-tools"><ol class="plan-steps" style="--c:${p.c}">${list.map((t, i) => `<li class="${done.has(t.id) ? 'done' : t === next ? 'now' : ''}"><a href="#/topic/${esc(t.id)}"><span class="pn" aria-hidden="true">${done.has(t.id) ? '✓' : i + 1}</span>${imgTag(topicImg(t), '')}<span class="pt"><b>${esc(L(t.title))}</b><small>${esc(done.has(t.id) ? P('read') : T('minutes')(t.minutes || 3))}</small></span></a></li>`).join('')}</ol>
+    ${next ? `<a class="btn btn-primary plan-go" href="#/topic/${esc(next.id)}">${esc(n ? P('cont') : P('start'))}: ${esc(L(next.title))}</a>` : `<p class="plan-done">🎉 ${esc(P('done')(list.length))}</p>`}
+    <div class="chips plan-foot"><a class="chip" href="#/plan">${esc(P('all'))}</a>${n ? `<button class="chip" type="button" data-plan-reset>${esc(P('reset'))}</button>` : ''}</div>
+    <p class="safety-note calm">🔒 ${esc(P('local'))}</p></section>`;
+}
+function planNextHTML(currentId) {
+  const id = myPlan(); if (!id) return '';
+  const next = nextInPlan(id, currentId); if (!next) return '';
+  return `<a class="plan-next" href="#/topic/${esc(next.id)}">${imgTag(topicImg(next), '')}<span><small>${esc(P('next'))}</small><b>${esc(L(next.title))}</b><small>${esc(T('minutes')(next.minutes || 3))}</small></span><em>${esc(P('cont'))}</em></a>`;
+}
+function roomHome() {
+  const r = room.get(); if (!r) return '';
+  const act = (tag, cls, ic, a, b) => `<${tag} class="room-act ${cls}"><i aria-hidden="true">${ic}</i><b>${esc(a)}</b><small>${esc(b)}</small></${tag.split(' ')[0]}>`;
+  const voice = stage => STATIC ? 'a href="#/voice"' : `button type="button" data-open-voice="${stage}"`;
+  return `<section class="room-hero"><img src="assets/topics/patient-rights.webp" alt=""><div class="wrap"><span class="hello">${esc(greeting())}</span><h1>${esc(P('roomHi'))}</h1><p>${esc(P('roomSub'))}</p></div></section>
+  <section class="wrap room-wrap"><div class="room-card"><div class="room-top"><span class="room-no">${esc(P('room')(r))}</span><button type="button" class="plan-link" data-room-clear>${esc(P('notRoom'))}</button></div>
+    <div class="room-acts">${act(voice('urgent_inpatient'), 'hot', '🛎️', P('rNow'), P('rNowS'))}${act(voice('inpatient'), '', '💬', P('rSay'), P('rSayS'))}${act('a href="#/plan"', '', '📖', P('rPlan'), P('rPlanS'))}${act('a href="#/plan/home"', '', '🏠', P('rHome'), P('rHomeS'))}</div>
+    <p class="room-bell">🔔 ${esc(P('bell'))}</p></div></section>`;
+}
+const greeting = () => `${T(new Date().getHours() < 12 ? 'morning' : 'evening')}${state.lang === 'ar' ? '، حياك الله' : ''} 👋`;
+/** The first thing a visitor sees: four photos, each with one clear next step. */
+const SHOW = [
+  { img: 'assets/topics/patient-rights.webp', at: '62% 30%', href: '#/plan', ar: ['وش حالتك اليوم؟', 'اختر حالتك، ونرتب لك اللي يهمك في دقايق.', 'ابدأ من هنا'], en: ['What brings you here today?', 'Choose what fits you and we line up what matters, in minutes.', 'Start here'] },
+  { img: 'assets/topics/newborn-care.webp', at: '50% 40%', href: '#/plan/newborn', ar: ['من الحمل لأول حضن', 'خطوات بسيطة تطمنك على نفسك وعلى صغيرك.', 'رحلة الأم والمولود'], en: ['From pregnancy to the first hug', 'Simple steps for you and your little one.', 'Mother and baby'] },
+  { img: 'assets/videos/2008.webp', at: '50% 18%', href: '#/videos', ar: ['اسمعها من طبيبك', 'أطباء الحياة يكلمونك مباشرة بالفيديو.', 'شاهد الفيديوهات'], en: ['Hear it from your doctor', 'Hayat doctors talk to you directly on video.', 'Watch the videos'] },
+  { img: 'assets/topics/dementia-care.webp', at: '40% 30%', href: '#/voice', ar: ['صوتك يفرق معنا', 'ملاحظة أو شكر، نقراها ونتابعها.', 'قل رأيك'], en: ['Your voice matters', 'A concern or a thank-you: we read it and follow up.', 'Tell us'] }
+];
+function showHTML() {
+  return `<section class="show" id="show" role="group" aria-roledescription="${state.lang === 'ar' ? 'شرائح' : 'carousel'}" aria-label="${esc(P('showLbl'))}"><h1 class="sr-only">${esc(T('heroTitle').replace(/<[^>]+>/g, ''))}</h1>
+    <div class="show-track" id="showTrack">${SHOW.map((x, i) => `<article class="show-slide${i ? '' : ' on'}" aria-label="${i + 1} / ${SHOW.length}"><img src="${x.img}" alt="" style="object-position:${x.at}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}><div class="show-text"><span class="hello">${esc(i ? ['', state.lang === 'ar' ? 'للأم والطفل 🤱' : 'Mother and child 🤱', state.lang === 'ar' ? 'أطباء الحياة 🩺' : 'Our doctors 🩺', state.lang === 'ar' ? 'صوت المريض 💬' : 'Patient voice 💬'][i] : greeting())}</span><h2>${esc(x[state.lang][0])}</h2><p>${esc(x[state.lang][1])}</p><a class="btn show-btn" href="${x.href}">${esc(x[state.lang][2])} <span aria-hidden="true">${state.lang === 'ar' ? '←' : '→'}</span></a></div></article>`).join('')}</div>
+    <div class="show-ctrl"><button type="button" class="show-pause" id="showPause" aria-label="${esc(P('pause'))}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>${SHOW.map((x, i) => `<button type="button" class="show-dot${i ? '' : ' on'}" data-show="${i}" aria-label="${esc(x[state.lang][0])}"><i></i></button>`).join('')}</div></section>`;
+}
+function searchBox(videos, doctors) {
+  return `<section class="wrap find"><form class="hero-search" id="heroSearch" role="search">${icon.search}<input id="heroQ" type="search" placeholder="${esc(T('searchPh'))}" aria-label="${esc(T('search'))}" autocomplete="off"><button type="submit">${esc(T('search'))}</button></form>
+    <div class="suggest" role="group" aria-label="${esc(P('try'))}">${T('suggest').map(s => `<button type="button" data-suggest="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    <p class="find-stats">${[T('topicsN')(state.index.length), videos ? T('videosN')(state.managed.videos.length) : '', doctors ? T('doctorsN')(state.managed.doctors.length) : ''].filter(Boolean).map(esc).join('<i aria-hidden="true">◆</i>')}</p></section>`;
+}
+let showTimer;
+/** Slides move on their own every 6 seconds until the visitor touches them, pauses, or asks for less motion. */
+function wireShow() {
+  clearInterval(showTimer);
+  const box = $('#show'); const track = $('#showTrack'); if (!box || !track) return;
+  const slides = [...track.children]; const dots = $$('.show-dot', box); let at = 0;
+  const auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mark = i => { at = i; slides.forEach((x, j) => { x.classList.toggle('on', j === i); x.querySelector('a').tabIndex = j === i ? 0 : -1; }); dots.forEach((d, j) => { d.classList.toggle('on', j === i); d.toggleAttribute('aria-current', j === i); }); };
+  const go = i => track.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: auto ? 'smooth' : 'auto' });
+  const stop = () => { clearInterval(showTimer); showTimer = 0; box.classList.add('paused'); const b = $('#showPause'); b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', P('play')); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'; };
+  const start = () => { clearInterval(showTimer); box.classList.remove('paused'); const b = $('#showPause'); b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', P('pause')); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>'; showTimer = setInterval(() => { if (!box.isConnected) { clearInterval(showTimer); return; } if (document.hidden || scrollY > innerHeight * .7 || document.body.classList.contains('locked')) return; go((at + 1) % slides.length); }, 6000); };
+  track.addEventListener('scroll', () => { const i = Math.round(Math.abs(track.scrollLeft) / Math.max(1, track.clientWidth)); if (i !== at && slides[i]) mark(i); }, { passive: true });
+  track.addEventListener('pointerdown', stop, { once: true }); track.addEventListener('focusin', stop, { once: true });
+  dots.forEach((d, i) => { d.onclick = () => { stop(); go(i); }; });
+  $('#showPause').onclick = () => (showTimer ? stop() : start());
+  // Turning the phone or resizing keeps the same slide exactly in place.
+  if (window.ResizeObserver) new ResizeObserver(() => { track.scrollTo({ left: slides[at].offsetLeft - slides[0].offsetLeft, behavior: 'instant' }); }).observe(track);
+  mark(0); if (auto) start(); else stop();
+}
+/** The three or four lines that matter most, taken word for word from the topic's own slides. */
+function gistHTML(t) {
+  const pick = (kind, n) => (t.stories || []).filter(s => s.kind === kind).flatMap(s => LA(s.points)).slice(0, n);
+  const rows = [...pick('do', 2).map(x => ['do', '✅', P('gDo'), x]), ...pick('avoid', 1).map(x => ['avoid', '⛔', P('gAvoid'), x]), ...(LA(t.redFlags).slice(0, 1)).map(x => ['help', '🚨', P('gHelp'), x])];
+  return rows.length < 2 ? '' : `<section class="gist" aria-labelledby="gistT"><h2 id="gistT">⚡ ${esc(P('gist'))}</h2><ul>${rows.map(([k, ic, tag, x]) => `<li class="${k}"><i aria-hidden="true">${ic}</i><span><b>${esc(tag)}</b> ${esc(x)}</span></li>`).join('')}</ul></section>`;
+}
+function askHTML() { return `<section class="t-section"><div class="ask3"><h3>🩺 ${esc(P('teach'))}</h3><p>${esc(P('teachS'))}</p><ol>${P('q').map(q => `<li>${esc(q)}</li>`).join('')}</ol><p class="ask-back">🗣️ ${esc(P('back'))}</p><button class="chip" type="button" id="copyAsk">${esc(P('copyQ'))}</button></div></section>`; }
+const topicLink = id => `${location.origin}${location.pathname}?src=whatsapp#/topic/${id}`;
+const waLink = t => `https://wa.me/?text=${encodeURIComponent(`${L(t.title)}\n${L(t.summary)}\n${topicLink(t.id)}`)}`;
+/** Text size for the whole site, remembered on this phone. */
+const SIZES = [100, 115, 130];
+function applySize() { const i = Math.min(2, Math.max(0, +store.get('hh-size', 0) || 0)); document.documentElement.style.fontSize = i ? `${SIZES[i]}%` : ''; return i; }
+function nextSize() { const i = (applySize() + 1) % SIZES.length; store.set('hh-size', i); applySize(); toast(P('sizes')[i]); }
+applySize();
+
+const PHRASES = {
+  nursing: { ar: ['تأخر الرد على زر النداء', 'أحتاج مساعدة في الحركة أو دورة المياه', 'أحتاج شرح أكثر عن علاجي'], en: ['The call bell was answered late', 'I need help moving or using the bathroom', 'I need my treatment explained more'] },
+  medical: { ar: ['أبغى أقابل الطبيب وأفهم حالتي', 'ما وضحت لي خطة العلاج', 'أنتظر نتيجة تحليل أو أشعة'], en: ['I want to see the doctor and understand my condition', 'My treatment plan is not clear to me', 'I am waiting for a test or scan result'] },
+  housekeeping: { ar: ['الغرفة تحتاج تنظيف', 'أحتاج تغيير الشراشف', 'دورة المياه تحتاج تنظيف'], en: ['The room needs cleaning', 'I need fresh bed sheets', 'The bathroom needs cleaning'] },
+  food: { ar: ['الوجبة وصلت متأخرة', 'الوجبة وصلت باردة', 'الوجبة ما تناسب حميتي أو حساسيتي'], en: ['The meal arrived late', 'The meal arrived cold', 'The meal does not suit my diet or allergy'] },
+  appointments: { ar: ['وقت الانتظار طويل', 'ما قدرت أحجز موعد', 'تغيّر موعدي بدون إبلاغي'], en: ['The waiting time was long', 'I could not book an appointment', 'My appointment changed without notice'] },
+  billing: { ar: ['أحتاج توضيح للفاتورة', 'عندي مشكلة في موافقة التأمين', 'تأخر إنهاء إجراءات الخروج'], en: ['I need the bill explained', 'There is a problem with insurance approval', 'Discharge paperwork was delayed'] },
+  communication: { ar: ['ما أحد شرح لي وش بيصير', 'أحتاج مترجم أو شرح أوضح', 'أهلي يحتاجون معلومات عن حالتي'], en: ['Nobody explained what will happen', 'I need an interpreter or a clearer explanation', 'My family needs information about my condition'] },
+  facilities: { ar: ['التكييف ما يشتغل زين', 'التلفزيون أو الإضاءة فيها عطل', 'فيه إزعاج يمنعني من النوم'], en: ['The air conditioning is not working well', 'The TV or the lights are not working', 'Noise is keeping me awake'] },
+  compliment: { ar: ['شكرًا للتمريض على اهتمامهم', 'شكرًا للطبيب على وضوحه وصبره', 'الخدمة كانت ممتازة وسريعة'], en: ['Thank you to the nurses for their care', 'Thank you to the doctor for being clear and patient', 'The service was excellent and fast'] }
+};
+function phraseChips(cat) { const list = PHRASES[cat]?.[state.lang]; return list ? `<div class="phrases"><small id="phrLbl">${esc(P('quickS'))}</small><div class="chips" role="group" aria-labelledby="phrLbl">${list.map(x => `<button type="button" class="chip" data-phrase="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div></div>` : ''; }
+async function sendVerdict(ref, solved) {
+  const box = $('#verdict'); if (!box) return; box.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  try {
+    const r = await fetch(`${API}/api/complaints/track`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ ref, solved }) });
+    if (!r.ok) throw new Error();
+    box.innerHTML = `<p role="status"><b>${solved ? '💚' : '🔄'} ${esc(solved ? P('yesOk') : P('noOk'))}</b></p>`;
+  } catch { box.querySelectorAll('button').forEach(b => { b.disabled = false; }); toast(P('vErr')); }
+}
+
 function viewHome() {
-  const hour = new Date().getHours();
   const groups = Object.entries(GROUPS);
   const firstImg = g => { const t = state.index.find(x => x.group === g); return t ? topicImg(t) : ''; };
   const { main, extra } = spotlight();
@@ -523,19 +679,10 @@ function viewHome() {
   const journey = JOURNEY.map(id => state.byId.get(id)).filter(Boolean);
   const vids = state.managed.videos.slice(0, 10);
   const docs = state.managed.doctors.slice(0, 14);
-  const side = featured.slice(0, 3);
   return `
-  <section class="hero"><img class="hero-mark" src="assets/brand/favicon.svg" alt="" aria-hidden="true"><div class="wrap hero-grid">
-    <div>
-      <span class="hello">👋 ${esc(hour < 12 ? T('morning') : T('evening'))}</span>
-      <h1>${T('heroTitle')}</h1>
-      <p class="lead">${esc(T('heroLead'))}</p>
-      <form class="hero-search" id="heroSearch" role="search">${icon.search}<input id="heroQ" type="search" placeholder="${esc(T('searchPh'))}" aria-label="${esc(T('search'))}" autocomplete="off"><button type="submit">${esc(T('search'))}</button></form>
-      <div class="suggest">${T('suggest').map(s => `<button type="button" data-suggest="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-      <div class="hero-stats"><span><b>${state.index.length}</b>${esc(T('topicsN')('').trim())}</span>${vids.length ? `<span><b>${state.managed.videos.length}</b>${esc(T('videosN')('').trim())}</span>` : ''}${docs.length ? `<span><b>${state.managed.doctors.length}</b>${esc(T('doctorsN')('').trim())}</span>` : ''}</div>
-    </div>
-    <div class="hero-side">${side.map(t => `<a class="mini" href="#/topic/${esc(t.id)}">${imgTag(topicImg(t), '')}<span><b>${esc(L(t.title))}</b><small>${esc(L(GROUPS[t.group]))}</small></span></a>`).join('')}</div>
-  </div></section>
+  ${room.get() ? roomHome() : showHTML()}
+  ${searchBox(vids.length, docs.length)}
+  ${planHome()}
 
   ${main ? `<section class="wrap section today reveal"><div class="today-card" style="--accent:${esc(main.ev.color || '#0078BF')}">
     <div class="today-top"><div class="today-icon" aria-hidden="true">${esc(main.ev.icon || '📅')}</div><div><span class="today-when">${esc(T('todayKicker'))} • ${esc(relLabel(main))} • ${esc(fmtDate(main.start))}</span><h3>${esc(L(main.ev.title))}</h3></div></div>
@@ -584,7 +731,7 @@ const LIB_PAGE = 24;
 function moreBtn(left) { return left > 0 ? `<button class="more-btn" type="button" id="libMore">${esc(T('more')(left))}</button>` : ''; }
 function libraryOut(res) {
   return `<div class="result-line"><span>${esc(T('results')(res.length))}</span></div>
-    ${res.length ? `<div class="grid" id="libGrid">${res.slice(0, state.lib.limit).map(topicCard).join('')}</div>${moreBtn(res.length - state.lib.limit)}` : `<div class="empty"><strong>${esc(T('noResults'))}</strong>${esc(T('noResultsHint'))}</div>`}`;
+    ${res.length ? `<h2 class="sr-only">${esc(state.lang === 'ar' ? 'النتائج' : 'Results')}</h2><div class="grid" id="libGrid">${res.slice(0, state.lib.limit).map(topicCard).join('')}</div>${moreBtn(res.length - state.lib.limit)}` : `<div class="empty"><strong>${esc(T('noResults'))}</strong>${esc(T('noResultsHint'))}</div>`}`;
 }
 /** Typing only replaces the results, so the keyboard and the caret are never disturbed. */
 function refreshResults() {
@@ -634,14 +781,14 @@ function viewVideos() {
   const vids = state.managed.videos;
   const specs = [...new Set(vids.map(v => v.topicId).filter(id => SPECIALTIES[id]))];
   const list = filteredVideos();
-  const feat = list[0];
+  const feat = list[0]; const face = feat && (doctorPhoto(doctorForVideo(feat) || {}) || videoPoster(feat));
   return `<section class="page-head"><div class="wrap"><h1>${esc(T('videosTitle'))}</h1><p>${esc(T('videosLead'))}</p></div></section>
   <section class="wrap page-tools">
     <label class="searchbar">${icon.search}<input id="vidQ" type="search" value="${esc(state.vid.q)}" placeholder="${esc(T('vSearch'))}" aria-label="${esc(T('vSearch'))}" autocomplete="off"></label>
     <div class="filters">${[['all', T('all')], ...specs.map(s => [s, L(SPECIALTIES[s])])].map(([id, l]) => `<button class="filter${state.vid.spec === id ? ' active' : ''}" type="button" data-spec="${esc(id)}">${esc(l)}</button>`).join('')}</div>
-    ${feat ? `<button class="featured-video reveal" type="button" data-video="${esc(feat.id)}" style="margin-top:8px">${videoPoster(feat) ? `<img src="${esc(videoPoster(feat))}" alt="" referrerpolicy="no-referrer">` : '<div style="aspect-ratio:16/9"></div>'}<span class="play" aria-hidden="true">${icon.play}</span><div class="fv-in"><small>${esc(T('featured'))} • ${esc(specOf(feat))}</small><h3>${esc(vTitle(feat))}</h3></div></button>` : ''}
+    ${feat ? `<button class="featured-video reveal" type="button" data-video="${esc(feat.id)}" style="margin-top:8px">${face ? `<img src="${esc(face)}" alt="" referrerpolicy="no-referrer">` : '<div style="aspect-ratio:16/9"></div>'}<span class="play" aria-hidden="true">${icon.play}</span><div class="fv-in"><small>${esc(T('featured'))} • ${esc(specOf(feat))}</small><h3>${esc(vTitle(feat))}</h3></div></button>` : ''}
     <div class="result-line"><span>${esc(T('videosN')(list.length))}</span></div>
-    ${list.length ? `<div class="grid">${list.slice(1).map(videoCard).join('')}</div>` : `<div class="empty"><strong>${esc(T('noResults'))}</strong></div>`}
+    ${list.length ? `<h2 class="sr-only">${esc(state.lang === 'ar' ? 'النتائج' : 'Results')}</h2><div class="grid vgrid">${list.slice(1).map(videoCard).join('')}</div>` : `<div class="empty"><strong>${esc(T('noResults'))}</strong></div>`}
   </section>`;
 }
 
@@ -650,7 +797,7 @@ function viewDoctors() {
   return `<section class="page-head"><div class="wrap"><h1>${esc(T('doctorsTitle'))}</h1><p>${esc(T('doctorsLead'))}</p></div></section>
   <section class="wrap page-tools"><label class="searchbar">${icon.search}<input id="docQ" type="search" value="${esc(state.doc.q)}" placeholder="${esc(T('dSearch'))}" aria-label="${esc(T('dSearch'))}" autocomplete="off"></label>
   <div class="result-line"><span>${esc(T('doctorsN')(list.length))}</span></div>
-  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))">${list.map(doctorCard).join('')}</div></section>`;
+  <h2 class="sr-only">${esc(state.lang === 'ar' ? 'النتائج' : 'Results')}</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))">${list.map(doctorCard).join('')}</div></section>`;
 }
 
 function viewDays() {
@@ -672,6 +819,32 @@ function viewDays() {
   </section>`;
 }
 
+/* ---------------- Privacy ---------------- */
+const PRIVACY = {
+  ar: { title: 'خصوصيتك', lead: 'وش نجمع، ومين يشوفه، وكم نحتفظ فيه — بكلام واضح.', updated: 'آخر تحديث: ديسمبر 2026', items: [
+    ['بدون تسجيل', 'تقدر تستخدم المنصة كاملة بدون حساب وبدون ما تعطينا اسمك.'],
+    ['قياس الزيارات', 'نسجّل الزيارة بدون اسمك وبدون عنوان جهازك (IP): المدينة التقريبية، نوع الجهاز والمتصفح، اللغة، المواضيع والفيديوهات اللي فتحتها وكلمات البحث. نستخدم رمزًا يتغير كل يوم، وتفاصيل الزيارة تنحذف تلقائيًا بعد حوالي 90 يومًا. إذا كان متصفحك مفعّل عليه «عدم التتبع» أو «التحكم في الخصوصية» ما نسجّل زيارتك.'],
+    ['على جهازك فقط', 'المواضيع اللي تحفظها، وخطتك وتقدمك فيها، ورقم غرفتك من الكود، تبقى على جهازك وما توصل لنا. رقم الغرفة يوصلنا فقط إذا أرسلت رسالة وهو مكتوب فيها.'],
+    ['رسائل صوت المريض', 'الاسم ورقم الجوال اختياريان. رسالتك وأي صورة أو تسجيل صوتي ترفقه يشوفها فقط فريق تجربة المريض ومدير المنصة في المستشفى. رقم المتابعة يعرض حالة الرسالة ورد المستشفى فقط، فلا تشارك الرقم مع أحد.'],
+    ['كم نحتفظ بها', 'بعد إغلاق الرسالة بسنة (أو بعد 18 شهرًا من إرسالها إذا ما انقفلت)، نحذف تلقائيًا الاسم ورقم الجوال ورقم الغرفة والمرفق والملاحظات والرد، ونبقي نص الرسالة وتصنيفها فقط لتحسين الخدمة.'],
+    ['الفيديوهات', 'فيديوهات أطبائنا مستضافة على Google Drive. عند تشغيل فيديو قد تحفظ Google ملفات تعريف (Cookies) حسب سياستها. المواضيع المكتوبة ما تستخدم أي خدمة خارجية.'],
+    ['حقوقك', 'تقدر تطلب حذف رسالتك أو بياناتك قبل هذه المدة عن طريق قسم علاقات المرضى في المستشفى، مع رقم المتابعة.'],
+  ] },
+  en: { title: 'Your privacy', lead: 'What we collect, who sees it, and how long we keep it — in plain words.', updated: 'Last updated: December 2026', items: [
+    ['No sign-up', 'You can use the whole platform without an account and without giving your name.'],
+    ['Visit counting', 'We record visits without your name or your device address (IP): approximate city, device and browser type, language, the topics and videos you opened, and search words. We use a code that changes every day, and visit details are deleted automatically after about 90 days. If your browser has "Do Not Track" or "Global Privacy Control" on, we do not record your visit.'],
+    ['On your device only', 'Saved topics, your plan and progress, and the room number from the code stay on your device and never reach us. We get the room number only if you send a message that includes it.'],
+    ['Patient voice messages', 'Name and mobile number are optional. Your message and any photo or voice recording you attach are seen only by the hospital\'s patient experience team and the platform manager. The reference number shows only the status and the hospital\'s reply, so do not share it with others.'],
+    ['How long we keep them', 'One year after a message is closed (or 18 months after it was sent if it was never closed), we automatically delete the name, mobile number, room number, attachment, notes and reply, and keep only the message text and its category to improve our service.'],
+    ['Videos', 'Our doctors\' videos are hosted on Google Drive. When you play a video, Google may set cookies under its own policy. Written topics use no outside service.'],
+    ['Your rights', 'You can ask for your message or details to be deleted sooner through the hospital\'s patient relations office, with your reference number.'],
+  ] },
+};
+function viewPrivacy() {
+  const p = PRIVACY[state.lang];
+  return `<section class="page-head"><div class="wrap"><h1>${esc(p.title)}</h1><p>${esc(p.lead)}</p></div></section>
+  <section class="wrap page-tools privacy">${p.items.map(([h, t]) => `<div class="privacy-item"><h2>${esc(h)}</h2><p>${esc(t)}</p></div>`).join('')}<p class="muted">${esc(p.updated)}</p></section>`;
+}
 function voiceHelp() {
   const links = [...helpLinks(), ...contactLinks()];
   return links.length ? `<div class="sos-strip help-strip">${links.map(h => helpAnchor(h, 'hosp')).join('')}</div>` : '';
@@ -711,9 +884,11 @@ function parseHash() {
   const [path, qs] = h.replace(/^#\/?/, '').split('?');
   const parts = path.split('/').filter(Boolean);
   const params = new URLSearchParams(qs || '');
+  if (parts[0] === 'r') { room.set(decodeURIComponent(parts[1] || '')); history.replaceState(null, '', `${location.pathname}${location.search}#/`); return { view: 'home', params }; }
+  if (parts[0] === 'plan') { state.planId = PLANS[parts[1]] ? parts[1] : ''; if (state.planId) store.set('hh-plan', state.planId); return { view: 'plan', params }; }
   if (parts[0] === 'topic' && parts[1]) return { view: null, topic: decodeURIComponent(parts[1]), params };
   if (parts[0] === 'video' && parts[1]) return { view: null, video: decodeURIComponent(parts[1]), params };
-  return { view: ['library', 'videos', 'doctors', 'days', 'voice'].includes(parts[0]) ? parts[0] : 'home', params };
+  return { view: ['library', 'videos', 'doctors', 'days', 'voice', 'privacy'].includes(parts[0]) ? parts[0] : 'home', params };
 }
 let rendered = false;
 function route() {
@@ -733,7 +908,7 @@ function route() {
 }
 function renderView(view, params) {
   state.view = view; rendered = true;
-  const html = { home: viewHome, library: viewLibrary, videos: viewVideos, doctors: viewDoctors, days: viewDays, voice: viewVoice }[view](params);
+  const html = { home: viewHome, library: viewLibrary, videos: viewVideos, doctors: viewDoctors, days: viewDays, voice: viewVoice, privacy: viewPrivacy, plan: viewPlan }[view](params);
   $('#app').innerHTML = html;
   $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === view));
   wireView(view, params);
@@ -759,7 +934,9 @@ function wireView(view) {
     const tb = e.target.closest('[data-topic]'); if (tb) { location.hash = `#/topic/${tb.dataset.topic}`; return; }
     const vb = e.target.closest('[data-video]'); if (vb) { location.hash = `#/video/${vb.dataset.video}`; return; }
     const db = e.target.closest('[data-doctor]'); if (db) { const d = state.managed.doctors.find(x => String(x.id) === db.dataset.doctor); track('doctor', db.dataset.doctor); const v = d && videosForDoctor(d)[0]; if (v) location.hash = `#/video/${v.id}`; else toast(d ? `${dName(d)} — ${dSpec(d)}` : ''); return; }
-    if (e.target.closest('[data-open-voice]')) { openVoice(); return; }
+    const ov = e.target.closest('[data-open-voice]'); if (ov) { openVoice(ov.dataset.openVoice); return; }
+    if (e.target.closest('[data-room-clear]')) { room.set(''); renderView('home', new URLSearchParams()); return; }
+    if (e.target.closest('[data-plan-reset]')) { const mine = new Set(PLANS[state.planId]?.topics || []); store.set('hh-read', [...readSet()].filter(x => !mine.has(x))); toast(P('resetDone')); renderView('plan', new URLSearchParams()); return; }
     const sg = e.target.closest('[data-suggest]'); if (sg) { location.hash = `#/library?q=${encodeURIComponent(sg.dataset.suggest)}&g=all`; return; }
     const gb = e.target.closest('[data-group]'); if (gb) { state.lib.group = gb.dataset.group; state.lib.savedOnly = false; state.lib.limit = LIB_PAGE; history.replaceState(null, '', `#/library?g=${gb.dataset.group}`); rerenderLibraryGrid(); return; }
     if (e.target.closest('#savedOnly')) { state.lib.savedOnly = !state.lib.savedOnly; state.lib.limit = LIB_PAGE; rerenderLibraryGrid(); return; }
@@ -769,6 +946,7 @@ function wireView(view) {
     const dd = e.target.closest('[data-day]'); if (dd) { const v = dd.dataset.day; state.daysSel = state.daysSel === v ? null : v; const y = window.scrollY; renderView('days'); window.scrollTo(0, y); return; }
   };
   if (view === 'home') {
+    wireShow();
     $('#heroSearch')?.addEventListener('submit', e => { e.preventDefault(); const q = $('#heroQ').value.trim(); location.hash = `#/library?g=all&q=${encodeURIComponent(q)}`; });
   }
   if (view === 'library') {
@@ -870,6 +1048,7 @@ function renderTopic() {
     <header class="t-hero">${imgTag(topicImg(t), L(t.title), '', 'loading="eager"')}<div class="t-hero-in"><span class="badge" style="background:${esc(g.color)}cc">${esc(g.icon)} ${esc(L(g))}</span><h1 id="topicTitle">${esc(L(t.title))}</h1><p>${esc(L(t.summary))}</p>
       <div class="t-meta"><span>${icon.clock}${esc(T('minutes')(t.minutes || 3))}</span><span>📖 ${esc(T('stories')((t.stories || []).length))}</span></div></div></header>
     <div class="listen-bar"><button type="button" id="listenBtn">${icon.speaker}<span>${esc(T('listen'))}</span></button><small>${esc(T('listenHint'))}</small></div>
+    ${gistHTML(t)}
     <section class="t-section"><h2>${num()}${esc(T('secStory'))}</h2><div id="storyWrap">${storyHTML()}</div></section>
     ${(t.myths || []).length ? `<section class="t-section"><h2>${num()}${esc(T('secMyth'))}</h2><div class="myths">${t.myths.map((m, j) => `<button class="flip" type="button" data-flip="${j}" aria-pressed="false"><div class="flip-in"><div class="flip-face flip-front"><span class="tag">🤔 ${esc(T('myth'))}</span><p>${esc(L(m.myth))}</p><small>${esc(T('mythTap'))}</small></div><div class="flip-face flip-back"><span class="tag">✅ ${esc(T('fact'))}</span><p>${esc(L(m.fact))}</p></div></div></button>`).join('')}</div></section>` : ''}
     ${(t.quiz || []).length ? `<section class="t-section"><h2>${num()}${esc(T('secQuiz'))}</h2><div id="quizWrap">${quizHTML()}</div></section>` : ''}
@@ -878,7 +1057,9 @@ function renderTopic() {
     ${vids.length ? `<section class="t-section"><h2>${num()}${esc(T('secVideos'))}</h2><div class="rail">${vids.map(videoCard).join('')}</div></section>` : ''}
     ${related.length ? `<section class="t-section"><h2>${num()}${esc(T('secRelated'))}</h2><div class="rail">${related.map(topicCard).join('')}</div></section>` : ''}
     ${(t.sources || []).length ? `<section class="t-section"><h2>${num()}${esc(T('secSources'))}</h2><div class="sources">${t.sources.map(s => `<a href="${esc(safeUrl(s.url) || '#')}" target="_blank" rel="noopener noreferrer">${icon.link}${esc(s.name)}</a>`).join('')}</div>${credit ? `<p class="credit">${esc(T('imgCredit'))} ${esc(credit.creator || '')}${credit.license ? ` — ${esc(credit.license)}` : ''}${credit.landing ? ` · <a href="${esc(safeUrl(credit.landing) || '#')}" target="_blank" rel="noopener noreferrer">${esc(credit.source || 'source')}</a>` : ''}</p>` : ''}</section>` : ''}
-    <div class="done-card"><h3>🎉 ${esc(T('doneTitle'))}</h3><p>${esc(T('doneBody'))}</p><div class="chips"><button class="chip" type="button" id="doneSave">${state.saved.has(t.id) ? `★ ${esc(T('savedIt'))}` : `☆ ${esc(T('saveIt'))}`}</button><button class="chip" type="button" id="doneShare">↗ ${esc(T('shareIt'))}</button></div></div>`;
+    ${askHTML()}
+    <div id="planNext">${planNextHTML(t.id)}</div>
+    <div class="done-card"><h3>🎉 ${esc(T('doneTitle'))}</h3><p>${esc(T('doneBody'))}</p><div class="chips"><button class="chip" type="button" id="doneSave">${state.saved.has(t.id) ? `★ ${esc(T('savedIt'))}` : `☆ ${esc(T('saveIt'))}`}</button><button class="chip" type="button" id="doneShare">↗ ${esc(T('shareIt'))}</button><a class="chip wa" id="doneWa" href="${esc(waLink(t))}" target="_blank" rel="noopener">${esc(P('wa'))}</a></div></div>`;
   $$('#topicBody .reveal').forEach(e => e.classList.add('in'));
   wireTopic();
 }
@@ -888,6 +1069,7 @@ function goStory(d) {
   state.dir = d; state.story = Math.max(0, Math.min(s.length - 1, state.story + d));
   const hadFocus = $('#storyWrap').contains(document.activeElement) ? document.activeElement.dataset.story : null;
   $('#storyWrap').innerHTML = storyHTML();
+  if (state.story === s.length - 1) markRead(state.topic.id);
   if (hadFocus) ($(`#storyWrap [data-story="${hadFocus}"]`) || $('#storyWrap [data-story]'))?.focus({ preventScroll: true });
 }
 function wireTopic() {
@@ -899,7 +1081,7 @@ function wireTopic() {
     const op = e.target.closest('[data-opt]'); if (op && !state.quiz.answered) { const item = state.topic.quiz[state.quiz.i]; state.quiz.picked = +op.dataset.opt; state.quiz.answered = true; if (state.quiz.picked === item.answer) state.quiz.score += 1; $('#quizWrap').innerHTML = quizHTML(); $('#quizWrap [data-quiz]')?.focus({ preventScroll: true }); return; }
     const qz = e.target.closest('[data-quiz]'); if (qz) {
       if (qz.dataset.quiz === 'retry') state.quiz = { i: 0, score: 0, answered: false, done: false };
-      else if (state.quiz.i >= state.topic.quiz.length - 1) { state.quiz.done = true; track('quiz', state.topic.id); if (state.quiz.score === state.topic.quiz.length) confetti(); }
+      else if (state.quiz.i >= state.topic.quiz.length - 1) { state.quiz.done = true; track('quiz', state.topic.id); markRead(state.topic.id); if (state.quiz.score === state.topic.quiz.length) confetti(); }
       else { state.quiz.i += 1; state.quiz.answered = false; state.quiz.picked = null; }
       $('#quizWrap').innerHTML = quizHTML(); ($('#quizWrap [data-opt]') || $('#quizWrap [data-quiz]'))?.focus({ preventScroll: true }); return;
     }
@@ -907,6 +1089,8 @@ function wireTopic() {
     const vb = e.target.closest('[data-video]'); if (vb) { location.hash = `#/video/${vb.dataset.video}`; return; }
     if (e.target.closest('#doneSave')) { toggleSave(); return; }
     if (e.target.closest('#doneShare')) { shareTopic(); return; }
+    if (e.target.closest('#doneWa')) { track('share', state.topic.id); return; }
+    if (e.target.closest('#copyAsk')) { navigator.clipboard?.writeText(P('q').map((q, i) => `${i + 1}. ${q}`).join('\n')).then(() => toast(T('copied')), () => {}); return; }
     if (e.target.closest('#listenBtn')) { toggleSpeech(); }
   };
   body.onchange = e => {
@@ -969,11 +1153,12 @@ function openVideo(id, again = false) {
   state.video = v; const d = doctorForVideo(v);
   const topics = topicsForSpecialty(v.topicId).slice(0, 5);
   const nextList = state.managed.videos.filter(x => x.id !== v.id && (x.topicId === v.topicId)).concat(state.managed.videos.filter(x => x.id !== v.id && x.topicId !== v.topicId)).slice(0, 5);
-  $('#videoBody').innerHTML = `<div class="player">${playerHTML(v)}</div>
+  const google = ['drive', 'youtube'].includes(videoSource(v).kind);
+  $('#videoBody').innerHTML = `<div class="player">${playerHTML(v)}</div>${google ? `<p class="video-note">${esc(state.lang === 'ar' ? 'الفيديو مستضاف على Google، وقد تحفظ Google ملفات تعريف عند تشغيله.' : 'This video is hosted by Google, which may set cookies when it plays.')} <a href="#/privacy">${esc(PRIVACY[state.lang].title)}</a></p>` : ''}
     <div class="video-info"><span class="sp">${esc(specOf(v))}</span><h2 id="videoTitle">${esc(vTitle(v))}</h2>
-      ${d ? `<div class="doc-mini">${doctorPhoto(d) ? `<img src="${esc(doctorPhoto(d))}" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : ''}<div><small>${esc(T('aboutDoctor'))}</small><b>${esc(dName(d))}</b><small>${esc(dSpec(d))}</small>${highlightChips(d, 6)}</div></div>` : ''}
+      ${d ? `<div class="doc-mini">${doctorPhoto(d) ? `<img src="${esc(doctorPhoto(d))}" alt="" referrerpolicy="no-referrer" data-fb="hide">` : ''}<div><small>${esc(T('aboutDoctor'))}</small><b>${esc(dName(d))}</b><small>${esc(dSpec(d))}</small>${highlightChips(d, 6)}</div></div>` : ''}
       ${topics.length ? `<div><small style="color:rgba(255,255,255,.7)">${esc(T('relatedTopics'))}</small><div class="chips" style="margin-top:6px">${topics.map(t => `<button class="chip" type="button" data-topic="${esc(t.id)}">${esc(t.icon || '')} ${esc(L(t.title))}</button>`).join('')}</div></div>` : ''}
-      ${nextList.length ? `<div><small style="color:rgba(255,255,255,.7)">${esc(T('upNext'))}</small><div class="up-next" style="margin-top:6px">${nextList.map(x => `<button type="button" data-video="${esc(x.id)}">${videoPoster(x) ? `<img src="${esc(videoPoster(x))}" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : '<img alt="">'}<span><b>${esc(vTitle(x))}</b><br><small style="color:#9BE3FF">${esc(specOf(x))}</small></span></button>`).join('')}</div></div>` : ''}
+      ${nextList.length ? `<div><small style="color:rgba(255,255,255,.7)">${esc(T('upNext'))}</small><div class="up-next" style="margin-top:6px">${nextList.map(x => `<button type="button" data-video="${esc(x.id)}">${videoPoster(x) ? `<img src="${esc(videoPoster(x))}" alt="" referrerpolicy="no-referrer" data-fb="hide">` : '<img alt="">'}<span><b>${esc(vTitle(x))}</b><br><small style="color:#9BE3FF">${esc(specOf(x))}</small></span></button>`).join('')}</div></div>` : ''}
     </div>`;
   $('#sheetBackdrop').hidden = false; $('#videoSheet').hidden = false; lockBody(true); $('#videoSheet').scrollTop = 0; $('#closeVideo').focus();
   $('#videoBody').onclick = e => { const tb = e.target.closest('[data-topic]'); if (tb) { closeVideo(true); location.hash = `#/topic/${tb.dataset.topic}`; return; } const vb = e.target.closest('[data-video]'); if (vb) { location.hash = `#/video/${vb.dataset.video}`; } };
@@ -987,10 +1172,11 @@ function closeVideo(silent) {
 }
 
 /* ---------------- Patient voice wizard ---------------- */
-function openVoice() {
+function openVoice(preset) {
+  const stage = ['urgent_inpatient', 'inpatient'].includes(preset) ? preset : '';
   if (STATIC) { location.hash = '#/voice'; return; }
   state.lastFocus = document.activeElement;
-  state.voice = { step: 1, stage: '', category: '', room: '', details: '', rating: 0, name: '', contact: '', consent: false, file: null, rec: null, stream: null, chunks: [], error: '', sending: false, result: null };
+  state.voice = { step: stage ? 2 : 1, stage, category: '', room: room.get(), details: '', rating: 0, name: '', contact: '', consent: false, file: null, rec: null, stream: null, chunks: [], error: '', sending: false, result: null };
   $('#sheetBackdrop').hidden = false; $('#voiceSheet').hidden = false; lockBody(true);
   renderVoice(); $('#closeVoice').focus();
 }
@@ -1008,7 +1194,7 @@ function renderVoice() {
       <div class="refbox"><span id="refText">${esc(v.result)}</span><button type="button" id="copyRef">${esc(T('copy'))}</button></div><p style="margin-top:14px">${esc(T('thanks'))}</p>
       <div class="w-nav" style="justify-content:center"><a class="btn btn-light" href="#/voice?ref=${encodeURIComponent(v.result)}" id="goTrack">${esc(T('trackIt'))}</a><button class="btn btn-navy" type="button" id="newMsg" style="flex:0 1 auto">${esc(T('another'))}</button></div></div>`;
     $('#copyRef').onclick = async () => { try { await navigator.clipboard.writeText(v.result); toast(T('copied')); } catch { /* ignore */ } };
-    $('#newMsg').onclick = openVoice; $('#goTrack').onclick = () => closeVoice();
+    $('#newMsg').onclick = () => openVoice(); $('#goTrack').onclick = () => closeVoice();
     $('#voiceTitle').focus({ preventScroll: true });
     return;
   }
@@ -1016,11 +1202,12 @@ function renderVoice() {
   const nav = (last) => `${v.error ? `<div class="form-error" role="alert">${esc(v.error)}</div>` : ''}<div class="w-nav">${v.step > 1 ? `<button class="btn btn-light" type="button" data-w="back">${esc(T('back'))}</button>` : ''}<button class="btn btn-navy" type="button" data-w="${last ? 'send' : 'next'}" ${v.sending ? 'disabled' : ''}>${esc(last ? (v.sending ? T('sending') : T('send')) : T('cont'))}</button></div>`;
   let html = '';
   if (v.step === 1) html = `<h2 class="w-title" id="voiceTitle" tabindex="-1">${esc(T('w1'))}</h2><p class="w-sub">${esc(T('w1s'))}</p><div class="options">${Object.entries(stages).map(([k, [a, b, ic]]) => `<button type="button" class="opt${v.stage === k ? ' sel' : ''}" data-stage="${k}" aria-pressed="${v.stage === k}"><span class="oi" aria-hidden="true">${ic}</span><span><b>${esc(a)}</b><small>${esc(b)}</small></span></button>`).join('')}</div><p class="safety-note">${esc(T('safety'))}</p>${nav(false)}`;
-  if (v.step === 2) html = `<h2 class="w-title" id="voiceTitle" tabindex="-1">${esc(T('w2'))}</h2><p class="w-sub">${esc(T('w2s'))}</p><div class="options two">${Object.entries(cats).map(([k, [a, ic]]) => `<button type="button" class="opt${v.category === k ? ' sel' : ''}" data-cat="${k}" aria-pressed="${v.category === k}"><span class="oi" aria-hidden="true">${ic}</span><b>${esc(a)}</b></button>`).join('')}</div>${nav(false)}`;
+  if (v.step === 2) html = `<h2 class="w-title" id="voiceTitle" tabindex="-1">${esc(T('w2'))}</h2><p class="w-sub">${esc(T('w2s'))}</p><div class="options two">${Object.entries(cats).filter(([k]) => v.stage !== 'urgent_inpatient' || !['compliment', 'suggestion'].includes(k)).map(([k, [a, ic]]) => `<button type="button" class="opt${v.category === k ? ' sel' : ''}" data-cat="${k}" aria-pressed="${v.category === k}"><span class="oi" aria-hidden="true">${ic}</span><b>${esc(a)}</b></button>`).join('')}</div>${nav(false)}`;
   if (v.step === 3) {
     const inpatient = v.stage === 'urgent_inpatient' || v.stage === 'inpatient';
     html = `<h2 class="w-title" id="voiceTitle" tabindex="-1">${esc(T('w3'))}</h2><p class="w-sub">${esc(T('w3s'))}</p>
-      ${inpatient ? `<label class="field"><span>${esc(T('room'))}${v.stage === 'urgent_inpatient' ? ' *' : ''}</span><input id="vRoom" maxlength="30" inputmode="numeric" value="${esc(v.room)}" placeholder="${esc(T('roomPh'))}"></label>` : ''}
+      ${inpatient ? `<label class="field"><span>${esc(T('room'))}${v.stage === 'urgent_inpatient' ? ' *' : ''}</span><input id="vRoom" maxlength="30" inputmode="numeric" value="${esc(v.room)}" placeholder="${esc(T('roomPh'))}">${v.room && v.room === room.get() ? `<small>${esc(P('roomKnown'))}</small>` : ''}</label>` : ''}
+      ${phraseChips(v.category)}
       <label class="field"><span>${esc(T('details'))} *</span><textarea id="vDetails" rows="5" maxlength="4000" placeholder="${esc(v.category === 'compliment' ? T('complimentPh') : T('detailsPh'))}">${esc(v.details)}</textarea><small>${esc(T('detailsHint'))}</small></label>
       <div class="field"><span id="rateLbl">${esc(T('rate'))}</span><div class="faces" role="group" aria-labelledby="rateLbl">${['😞', '🙁', '😐', '🙂', '😍'].map((f, j) => `<button type="button" data-rate="${j + 1}" class="${v.rating === j + 1 ? 'sel' : ''}" aria-pressed="${v.rating === j + 1}" aria-label="${esc(T('faces')[j])}">${f}<small>${esc(T('faces')[j])}</small></button>`).join('')}</div></div>
       <div class="attach"><b style="color:var(--ink)">${icon.clip} ${esc(T('attach'))}</b><div class="attach-row"><label class="btn btn-light">${esc(T('pick'))}<input id="vFile" type="file" accept="image/*,video/*,audio/*"></label><button type="button" class="btn btn-light${v.rec ? ' rec-on' : ''}" id="vRec">${icon.mic}${esc(v.rec ? T('recStop') : T('rec'))}</button></div><span class="fname" id="vFname" role="status">${esc(v.file ? v.file.name : (v.rec ? T('recOn') : T('noFile')))}</span></div>
@@ -1030,6 +1217,7 @@ function renderVoice() {
       <label class="field"><span>${esc(T('name'))}</span><input id="vName" maxlength="120" autocomplete="name" value="${esc(v.name)}" placeholder="${esc(T('namePh'))}"></label>
       <label class="field"><span>${esc(T('phone'))}</span><input id="vPhone" maxlength="20" inputmode="tel" autocomplete="tel" dir="ltr" value="${esc(v.contact)}" placeholder="${esc(T('phonePh'))}" style="text-align:start"></label>
       <label class="consent"><input type="checkbox" id="vConsent" ${v.consent ? 'checked' : ''}><span>${esc(T('consent'))}</span></label>
+      <details class="privacy-inline"><summary>${esc(PRIVACY[state.lang].title)}</summary>${PRIVACY[state.lang].items.map(([h, t]) => `<p><b>${esc(h)}:</b> ${esc(t)}</p>`).join('')}</details>
       <input class="sr-only" id="vHp" tabindex="-1" autocomplete="off" aria-hidden="true">
       ${nav(true)}`;
   const prev = body.contains(document.activeElement) ? document.activeElement : null;
@@ -1050,6 +1238,7 @@ function voiceClick(e) {
   const v = state.voice;
   const s = e.target.closest('[data-stage]'); if (s) { v.stage = s.dataset.stage; v.error = ''; renderVoice(); setTimeout(() => { if (state.voice !== v) return; v.step = 2; renderVoice(); }, 180); return; }
   const c = e.target.closest('[data-cat]'); if (c) { v.category = c.dataset.cat; v.error = ''; renderVoice(); setTimeout(() => { if (state.voice !== v) return; v.step = 3; renderVoice(); }, 180); return; }
+  const ph = e.target.closest('[data-phrase]'); if (ph) { const box = $('#vDetails'); const cur = v.details.trim(); if (!cur.includes(ph.dataset.phrase)) v.details = cur ? `${cur}\n${ph.dataset.phrase}` : ph.dataset.phrase; box.value = v.details; ph.classList.add('solid'); return; }
   const r = e.target.closest('[data-rate]'); if (r) { v.rating = +r.dataset.rate; $$('[data-rate]').forEach(b => { const on = +b.dataset.rate === v.rating; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); }); return; }
   if (e.target.closest('#vRec')) { if (v.rec) stopRec(false); else startRec(); return; }
   const w = e.target.closest('[data-w]'); if (!w) return;
@@ -1108,7 +1297,8 @@ async function trackRef(raw) {
     if (!r.ok) throw new Error();
     const d = await r.json(); const order = ['received', 'in_progress', 'resolved']; const cur = d.status === 'closed' ? 2 : order.indexOf(d.status);
     const sts = T('st');
-    out.innerHTML = `<div class="track-result"><code dir="ltr" style="font-weight:800;color:var(--navy)">${esc(d.reference)}</code><div class="timeline">${order.map((k, j) => `<div class="tl ${j < cur ? 'on' : ''} ${j === cur ? 'cur' : ''} ${j <= cur && k === 'resolved' ? 'on' : ''}"><span class="dot">${j < cur || (j === cur && k === 'resolved') ? '✓' : j + 1}</span><div><b>${esc(sts[k])}</b>${j === cur ? `<small>${esc(T('lastUpdate'))}: ${esc(new Date(d.updatedAt.includes('T') ? d.updatedAt : d.updatedAt.replace(' ', 'T') + 'Z').toLocaleString(state.lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }))}</small>` : ''}</div></div>`).join('')}</div>${d.publicReply ? `<div class="public-reply"><b>💬 ${esc(T('hospitalReply'))}</b><p>${esc(d.publicReply)}</p></div>` : ''}</div>`;
+    out.innerHTML = `<div class="track-result"><code dir="ltr" style="font-weight:800;color:var(--navy)">${esc(d.reference)}</code><div class="timeline">${order.map((k, j) => `<div class="tl ${j < cur ? 'on' : ''} ${j === cur ? 'cur' : ''} ${j <= cur && k === 'resolved' ? 'on' : ''}"><span class="dot">${j < cur || (j === cur && k === 'resolved') ? '✓' : j + 1}</span><div><b>${esc(sts[k])}</b>${j === cur ? `<small>${esc(T('lastUpdate'))}: ${esc(new Date(d.updatedAt.includes('T') ? d.updatedAt : d.updatedAt.replace(' ', 'T') + 'Z').toLocaleString(state.lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }))}</small>` : ''}</div></div>`).join('')}</div>${d.publicReply ? `<div class="public-reply"><b>💬 ${esc(T('hospitalReply'))}</b><p>${esc(d.publicReply)}</p></div>` : ''}${d.askSolved ? `<div class="verdict" id="verdict"><b>${esc(P('solvedQ'))}</b><div><button type="button" class="btn btn-green" data-solved="1">👍 ${esc(P('yes'))}</button><button type="button" class="btn btn-light" data-solved="0">👎 ${esc(P('no'))}</button></div></div>` : ''}</div>`;
+    out.querySelectorAll('[data-solved]').forEach(b => { b.onclick = () => sendVerdict(d.reference, b.dataset.solved === '1'); });
   } catch { out.innerHTML = `<div class="track-result"><b>${esc(T('trackErr'))}</b></div>`; }
 }
 
@@ -1119,7 +1309,7 @@ function applyLang() {
   document.title = ar ? 'الحياة للرعاية الصحية | تثقيف المريض والأسرة' : 'Hayat Healthcare | Patient & Family Education';
   $('#langButton').textContent = ar ? 'EN' : 'ع'; $('#langButton').setAttribute('aria-label', ar ? 'Switch to English' : 'التبديل إلى العربية');
   $$('[data-copy]').forEach(el => { const v = T(el.dataset.copy); if (typeof v === 'string') el.textContent = v; });
-  const labels = { home: ['الرئيسية', 'Home'], mainNav: ['التنقل الرئيسي', 'Main navigation'], call997: ['اتصال بالإسعاف 997', 'Call ambulance 997'], quickNav: ['التنقل السريع', 'Quick navigation'], share: ['مشاركة', 'Share'], close: ['إغلاق', 'Close'] };
+  const labels = { home: ['الرئيسية', 'Home'], mainNav: ['التنقل الرئيسي', 'Main navigation'], call997: ['اتصال بالإسعاف 997', 'Call ambulance 997'], quickNav: ['التنقل السريع', 'Quick navigation'], share: ['مشاركة', 'Share'], close: ['إغلاق', 'Close'], size: ['تكبير الخط', 'Text size'] };
   $$('[data-label]').forEach(el => { const l = labels[el.dataset.label]; if (l) el.setAttribute('aria-label', l[ar ? 0 : 1]); });
   renderAnnounce(); renderFooterHelp();
 }
@@ -1142,6 +1332,7 @@ async function init() {
   $('#closeTopic').addEventListener('click', () => closeTopic());
   $('#saveTopic').addEventListener('click', toggleSave);
   $('#shareTopic').addEventListener('click', shareTopic);
+  $('#textSize').addEventListener('click', nextSize);
   $('#closeVideo').addEventListener('click', () => closeVideo());
   $('#closeVoice').addEventListener('click', closeVoice);
   $('#sheetBackdrop').addEventListener('click', () => { if (!$('#voiceSheet').hidden) closeVoice(); else if (!$('#videoSheet').hidden) closeVideo(); else closeTopic(); });

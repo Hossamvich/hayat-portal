@@ -1,13 +1,13 @@
 // Hayat Healthcare patient portal — offline support (v13). Every path is relative to this file, so it works at any base path.
-const VERSION = 'hayat-portal-v13.6';
+const VERSION = 'hayat-portal-v14.0';
 // Cache storage is shared by the whole host (e.g. every project on one github.io): own only this folder's caches.
 const HERE = `@${new URL('./', self.location).pathname}`;
 const SHELL = `${VERSION}-shell${HERE}`;
 const RUNTIME = `${VERSION}-runtime${HERE}`;
 const CORE = [
-  './', './styles.css?v=13.6', './motion.css?v=13.6', './app.js?v=13.6', './motion.js?v=13.6', './manifest.webmanifest',
+  './', './styles.css?v=14.0', './motion.css?v=14.0', './app.js?v=14.0', './motion.js?v=14.0', './manifest.webmanifest',
   './content/index.json', './content/days.json', './content/media.json',
-  './assets/brand/logo.svg', './assets/brand/logo-white.svg', './assets/brand/favicon.svg',
+  './assets/brand/logo.svg', './assets/brand/logo-white.svg', './assets/brand/favicon.svg', './assets/brand/qatt.svg',
   './assets/brand/placeholder.svg', './assets/brand/icon-192.png',
   './assets/fonts/zain.css?v=2',
   './assets/fonts/zain-400-arabic.woff2', './assets/fonts/zain-700-arabic.woff2', './assets/fonts/zain-800-arabic.woff2',

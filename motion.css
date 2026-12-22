@@ -90,3 +90,9 @@ html.m .score .ring { animation: m-pop .6s cubic-bezier(.2, 1.5, .4, 1); }
 @media (prefers-reduced-motion: reduce) { .m-splash, .m-aurora, .m-pulse, .m-joy { display: none !important; } }
 @media print { .m-splash, .m-aurora, .m-pulse, .m-joy { display: none !important; } }
 .m-live-bg { overflow: hidden; }
+/* Al-Qatt Al-Asiri bands sweep in from both sides during the opening moment. */
+.m-splash p small { display: block; font-size: .56em; font-weight: 700; color: #BDF0FF; }
+.m-qatt { position: absolute; inset: 0 0 auto; height: 26px; background: url(assets/brand/qatt.svg) repeat-x center / auto 100%; animation: m-sweep .9s cubic-bezier(.3, .8, .2, 1) .1s both; }
+.m-qatt.low { inset: auto 0 0; animation-name: m-sweep-back; }
+@keyframes m-sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes m-sweep-back { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
