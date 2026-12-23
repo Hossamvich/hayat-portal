@@ -1,7 +1,7 @@
 /* Hayat Healthcare — Patient & Family Education Hub · v13 */
 'use strict';
 
-const CONTENT_VERSION = '14.0';
+const CONTENT_VERSION = '14.1';
 
 /* ---------------- Runtime config (config.json next to index.html) ----------------
    apiBase absent or ""  => the API lives on this same origin (the worker, localhost, a LAN preview)
@@ -308,7 +308,9 @@ let toastTimer;
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 2600); }
 
 /* ---------------- Media helpers ---------------- */
-function topicImg(t) { return t?.image || `assets/topics/${t?.id}.webp`; }
+/** A built-in cover always resolves to the current file: its link carries the photo's version, so a replaced photo shows at once. */
+function cover(path) { const id = /^assets\/topics\/([\w-]+)\.webp/.exec(path || '')?.[1]; return (id && state.base.find(x => x.id === id)?.image) || path; }
+function topicImg(t) { return cover(t?.image || `assets/topics/${t?.id}.webp`); }
 const safeUrl = u => { const x = String(u || '').trim(); return /^https:\/\//i.test(x) || /^(?:\/(?![\/\\])|assets\/|content\/)/.test(x) ? x : ''; };
 // Managed content may point at the server ("/…" paths): those belong to the API host, not to this page.
 function mediaUrl(u) { const x = safeUrl(u); return x.startsWith('/') ? (STATIC ? '' : API + x) : x; }
@@ -542,11 +544,13 @@ const PLANS = {
 const PT = {
   ar: { showLbl: 'تعرّف على المنصة', pause: 'إيقاف الحركة', play: 'تشغيل الحركة', try: 'جرّب تبحث عن', allCases: n => `كل الحالات (${n})`, kicker: 'خطتي', title: 'اختر اللي يناسبك', sub: 'اختر حالتك ونرتب لك مواضيع قصيرة تبدأ بالأهم. كل موضوع كم دقيقة بس.', mine: 'خطتك', next: 'التالي في خطتك', start: 'ابدأ الآن', cont: 'كمّل', done: n => `خلّصت خطتك كاملة، ${n} مواضيع. ما شاء الله عليك!`, prog: (a, b) => `قرأت ${a} من ${b}`, change: 'غيّر الخطة', all: 'كل الخطط', read: 'قرأته', step: 'الخطوة', local: 'خطتك وتقدمك محفوظين في جوالك فقط، ما نشوفهم.', reset: 'امسح تقدمي', resetDone: 'تم مسح التقدم', saved: 'تم، هذا من خطتك ✓',
     room: r => `غرفة ${r}`, roomHi: 'الله يشفيك ويعافيك', roomSub: 'كل اللي تحتاجه وأنت على سريرك', rNow: 'أحتاج شي الآن', rNowS: 'تنبيه لفريق تجربة المريض', rSay: 'ملاحظة أو شكر', rSayS: 'رأيك يوصل للفريق', rPlan: 'افهم حالتي', rPlanS: 'مواضيع قصيرة لك', rHome: 'قبل ما أطلع', rHomeS: 'تأكد من خطوات الخروج', bell: 'حالة طبية أو ألم شديد؟ اضغط زر النداء جنب سريرك فورًا.', notRoom: 'مو غرفتي',
-    gist: 'الزبدة في نص دقيقة', gDo: 'سوِّ:', gAvoid: 'تجنّب:', gHelp: 'اطلب مساعدة إذا لاحظت:', teach: 'قبل ما تقابل طبيبك', teachS: 'ثلاثة أسئلة تعطيك الصورة كاملة. اسألها بدون إحراج:', q: ['وش مشكلتي الأساسية؟', 'وش المطلوب مني أسويه؟', 'ليش مهم إني أسويه؟'], back: 'جرّب تشرح الموضوع لأحد من أهلك بكلامك. إذا وقفت عند نقطة، اسأل عنها ممرضك أو طبيبك.', copyQ: 'انسخ الأسئلة', wa: 'أرسلها واتساب', size: 'تكبير الخط', sizes: ['حجم الخط: عادي', 'حجم الخط: كبير', 'حجم الخط: كبير جدًا'],
+    winsK: 'صوتك وصل', winsT: 'قلتوا… وسوينا', winsL: 'تحسينات صارت بسبب رسائلكم.', winSaid: 'قلتوا', winDid: 'وسوينا', winsGo: 'عندك ملاحظة؟ قلها',
+    gist: 'الزبدة في نص دقيقة', gDo: 'سوِّ:', gAvoid: 'تجنّب:', gHelp: 'اطلب مساعدة إذا لاحظت:', teach: 'قبل ما تقابل طبيبك', teachS: 'ثلاثة أسئلة تعطيك الصورة كاملة. اسألها بدون إحراج:', q: ['وش مشكلتي الأساسية؟', 'وش المطلوب مني أسويه؟', 'ليش مهم إني أسويه؟'], back: 'جرّب تشرح الموضوع لأحد من أهلك بكلامك. إذا وقفت عند نقطة، اسأل عنها ممرضك أو طبيبك.', copyQ: 'انسخ الأسئلة', clinT: 'فيه صورة طبية حقيقية', clinB: 'وضعناها عشان تساعدك تتعرّف على الحالة. بعض الناس ما يرتاح لهالنوع من الصور، فخليناها مخفية.', clinWhat: 'اللي في الصورة:', clinYes: 'شوف الصورة', clinNo: 'ما أبغى أشوفها', clinHide: 'أخفِ الصورة', clinLater: 'الصورة مخفية. تقدر تفتحها متى ما بغيت.', clinNote: 'الحالات تختلف من شخص لشخص. لا تشخّص نفسك من صورة، واسأل طبيبك.', wa: 'أرسلها واتساب', size: 'تكبير الخط', sizes: ['حجم الخط: عادي', 'حجم الخط: كبير', 'حجم الخط: كبير جدًا'],
     quickS: 'اختصر على نفسك، اضغط اللي ينطبق:', roomKnown: 'عبّيناها من كود الغرفة، عدّلها إذا تغيّرت.', solvedQ: 'هل انحلت مشكلتك فعلًا؟', yes: 'إي، انحلت', no: 'لا، ما انحلت', yesOk: 'الحمد لله! شكرًا إنك طمنتنا.', noOk: 'وصلنا ردك وفتحنا رسالتك من جديد، والفريق بيرجع يتابعها.', vErr: 'تعذر إرسال ردك، حاول بعد شوي.' },
   en: { showLbl: 'Get to know the portal', pause: 'Pause the slides', play: 'Play the slides', try: 'Try searching for', allCases: n => `All cases (${n})`, kicker: 'My plan', title: 'Choose what fits you', sub: 'Choose what fits you and we will order short topics, most important first. Each takes a few minutes.', mine: 'Your plan', next: 'Next in your plan', start: 'Start now', cont: 'Continue', done: n => `You finished your whole plan, ${n} topics. Well done!`, prog: (a, b) => `${a} of ${b} read`, change: 'Change plan', all: 'All plans', read: 'Read', step: 'Step', local: 'Your plan and progress stay on this phone only. We cannot see them.', reset: 'Clear my progress', resetDone: 'Progress cleared', saved: 'Done, that is one from your plan ✓',
     room: r => `Room ${r}`, roomHi: 'We wish you a quick recovery', roomSub: 'Everything you need, from your bed', rNow: 'I need something now', rNowS: 'Alerts the patient experience team', rSay: 'Feedback or thanks', rSayS: 'Goes to the team', rPlan: 'Understand my condition', rPlanS: 'Short topics for you', rHome: 'Before I leave', rHomeS: 'Check your discharge steps', bell: 'Medical problem or severe pain? Press the call bell by your bed right away.', notRoom: 'Not my room',
-    gist: 'The gist in 30 seconds', gDo: 'Do:', gAvoid: 'Avoid:', gHelp: 'Get help if you notice:', teach: 'Before you see your doctor', teachS: 'Three questions that give you the full picture. Never be shy to ask them:', q: ['What is my main problem?', 'What do I need to do?', 'Why is it important for me to do this?'], back: 'Try explaining this topic to a family member in your own words. If you get stuck, ask your nurse or doctor about that part.', copyQ: 'Copy the questions', wa: 'Send by WhatsApp', size: 'Text size', sizes: ['Text size: normal', 'Text size: large', 'Text size: extra large'],
+    winsK: 'We heard you', winsT: 'You said, we did', winsL: 'Changes made because of your messages.', winSaid: 'You said', winDid: 'We did', winsGo: 'Something to tell us?',
+    gist: 'The gist in 30 seconds', gDo: 'Do:', gAvoid: 'Avoid:', gHelp: 'Get help if you notice:', teach: 'Before you see your doctor', teachS: 'Three questions that give you the full picture. Never be shy to ask them:', q: ['What is my main problem?', 'What do I need to do?', 'Why is it important for me to do this?'], back: 'Try explaining this topic to a family member in your own words. If you get stuck, ask your nurse or doctor about that part.', copyQ: 'Copy the questions', clinT: 'There is a real medical photo', clinB: 'It is here to help you recognise the condition. Some people find photos like this uncomfortable, so we keep it hidden.', clinWhat: 'What it shows:', clinYes: 'See the photo', clinNo: 'I’d rather not', clinHide: 'Hide the photo', clinLater: 'The photo is hidden. You can open it whenever you like.', clinNote: 'Every case looks different. Don’t diagnose yourself from a photo; ask your doctor.', wa: 'Send by WhatsApp', size: 'Text size', sizes: ['Text size: normal', 'Text size: large', 'Text size: extra large'],
     quickS: 'Save time, tap what applies:', roomKnown: 'Filled in from the room code. Change it if you moved.', solvedQ: 'Was your problem really solved?', yes: 'Yes, solved', no: 'No, not solved', yesOk: 'Glad to hear it. Thank you for letting us know.', noOk: 'We have your answer and reopened your message. The team will follow it up again.', vErr: 'Your answer could not be sent. Please try again shortly.' }
 };
 const P = k => PT[state.lang][k];
@@ -589,28 +593,132 @@ function planNextHTML(currentId) {
   const next = nextInPlan(id, currentId); if (!next) return '';
   return `<a class="plan-next" href="#/topic/${esc(next.id)}">${imgTag(topicImg(next), '')}<span><small>${esc(P('next'))}</small><b>${esc(L(next.title))}</b><small>${esc(T('minutes')(next.minutes || 3))}</small></span><em>${esc(P('cont'))}</em></a>`;
 }
-function roomHome() {
-  const r = room.get(); if (!r) return '';
-  const act = (tag, cls, ic, a, b) => `<${tag} class="room-act ${cls}"><i aria-hidden="true">${ic}</i><b>${esc(a)}</b><small>${esc(b)}</small></${tag.split(' ')[0]}>`;
-  const voice = stage => STATIC ? 'a href="#/voice"' : `button type="button" data-open-voice="${stage}"`;
-  return `<section class="room-hero"><img src="assets/topics/patient-rights.webp" alt=""><div class="wrap"><span class="hello">${esc(greeting())}</span><h1>${esc(P('roomHi'))}</h1><p>${esc(P('roomSub'))}</p></div></section>
-  <section class="wrap room-wrap"><div class="room-card"><div class="room-top"><span class="room-no">${esc(P('room')(r))}</span><button type="button" class="plan-link" data-room-clear>${esc(P('notRoom'))}</button></div>
-    <div class="room-acts">${act(voice('urgent_inpatient'), 'hot', '🛎️', P('rNow'), P('rNowS'))}${act(voice('inpatient'), '', '💬', P('rSay'), P('rSayS'))}${act('a href="#/plan"', '', '📖', P('rPlan'), P('rPlanS'))}${act('a href="#/plan/home"', '', '🏠', P('rHome'), P('rHomeS'))}</div>
-    <p class="room-bell">🔔 ${esc(P('bell'))}</p></div></section>`;
-}
 const greeting = () => `${T(new Date().getHours() < 12 ? 'morning' : 'evening')}${state.lang === 'ar' ? '، حياك الله' : ''} 👋`;
-/** The first thing a visitor sees: four photos, each with one clear next step. */
+/** Three photo stories, each with one clear next step. */
 const SHOW = [
-  { img: 'assets/topics/patient-rights.webp', at: '62% 30%', href: '#/plan', ar: ['وش حالتك اليوم؟', 'اختر حالتك، ونرتب لك اللي يهمك في دقايق.', 'ابدأ من هنا'], en: ['What brings you here today?', 'Choose what fits you and we line up what matters, in minutes.', 'Start here'] },
   { img: 'assets/topics/newborn-care.webp', at: '50% 40%', href: '#/plan/newborn', ar: ['من الحمل لأول حضن', 'خطوات بسيطة تطمنك على نفسك وعلى صغيرك.', 'رحلة الأم والمولود'], en: ['From pregnancy to the first hug', 'Simple steps for you and your little one.', 'Mother and baby'] },
   { img: 'assets/videos/2008.webp', at: '50% 18%', href: '#/videos', ar: ['اسمعها من طبيبك', 'أطباء الحياة يكلمونك مباشرة بالفيديو.', 'شاهد الفيديوهات'], en: ['Hear it from your doctor', 'Hayat doctors talk to you directly on video.', 'Watch the videos'] },
   { img: 'assets/topics/dementia-care.webp', at: '40% 30%', href: '#/voice', ar: ['صوتك يفرق معنا', 'ملاحظة أو شكر، نقراها ونتابعها.', 'قل رأيك'], en: ['Your voice matters', 'A concern or a thank-you: we read it and follow up.', 'Tell us'] }
 ];
-function showHTML() {
-  return `<section class="show" id="show" role="group" aria-roledescription="${state.lang === 'ar' ? 'شرائح' : 'carousel'}" aria-label="${esc(P('showLbl'))}"><h1 class="sr-only">${esc(T('heroTitle').replace(/<[^>]+>/g, ''))}</h1>
-    <div class="show-track" id="showTrack">${SHOW.map((x, i) => `<article class="show-slide${i ? '' : ' on'}" aria-label="${i + 1} / ${SHOW.length}"><img src="${x.img}" alt="" style="object-position:${x.at}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}><div class="show-text"><span class="hello">${esc(i ? ['', state.lang === 'ar' ? 'للأم والطفل 🤱' : 'Mother and child 🤱', state.lang === 'ar' ? 'أطباء الحياة 🩺' : 'Our doctors 🩺', state.lang === 'ar' ? 'صوت المريض 💬' : 'Patient voice 💬'][i] : greeting())}</span><h2>${esc(x[state.lang][0])}</h2><p>${esc(x[state.lang][1])}</p><a class="btn show-btn" href="${x.href}">${esc(x[state.lang][2])} <span aria-hidden="true">${state.lang === 'ar' ? '←' : '→'}</span></a></div></article>`).join('')}</div>
-    <div class="show-ctrl"><button type="button" class="show-pause" id="showPause" aria-label="${esc(P('pause'))}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>${SHOW.map((x, i) => `<button type="button" class="show-dot${i ? '' : ' on'}" data-show="${i}" aria-label="${esc(x[state.lang][0])}"><i></i></button>`).join('')}</div></section>`;
+/** Improvements the hospital made because of patients' messages. Nothing shows until the hospital adds a real one. */
+function winsHTML(cta = true) {
+  const en = state.lang === 'en';
+  const wins = asArr(state.managed.settings.wins).map(w => ({ said: asText((en && w?.saidEn) || w?.said), did: asText((en && w?.didEn) || w?.did) })).filter(w => w.said && w.did).slice(0, 6);
+  if (!wins.length) return '';
+  return `<section class="wrap section wins"><div class="section-head"><div><span class="kicker">${esc(P('winsK'))}</span><h2>${esc(P('winsT'))}</h2><p>${esc(P('winsL'))}</p></div></div>
+    <ul>${wins.map(w => `<li><p><b>${esc(P('winSaid'))}</b><span dir="auto">${esc(w.said)}</span></p><p class="did"><b>✓ ${esc(P('winDid'))}</b><span dir="auto">${esc(w.did)}</span></p></li>`).join('')}</ul>
+    ${cta && !STATIC ? `<button class="btn btn-primary" type="button" data-open-voice>${icon.chat}${esc(P('winsGo'))}</button>` : ''}</section>`;
 }
+function showHTML() {
+  return `<section class="wrap section show-wrap"><div class="show" id="show" role="group" aria-roledescription="${state.lang === 'ar' ? 'شرائح' : 'carousel'}" aria-label="${esc(P('showLbl'))}">
+    <div class="show-track" id="showTrack">${SHOW.map((x, i) => `<article class="show-slide${i ? '' : ' on'}" aria-label="${i + 1} / ${SHOW.length}"><img src="${esc(cover(x.img))}" alt="" style="object-position:${x.at}" loading="lazy"><div class="show-text"><span class="hello">${esc((state.lang === 'ar' ? ['للأم والطفل', 'أطباء الحياة', 'صوت المريض'] : ['Mother and child', 'Our doctors', 'Patient voice'])[i])}</span><h2>${esc(x[state.lang][0])}</h2><p>${esc(x[state.lang][1])}</p><a class="btn show-btn" href="${x.href}">${esc(x[state.lang][2])} <span aria-hidden="true">${state.lang === 'ar' ? '←' : '→'}</span></a></div></article>`).join('')}</div>
+    <div class="show-ctrl"><button type="button" class="show-pause" id="showPause" aria-label="${esc(P('pause'))}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>${SHOW.map((x, i) => `<button type="button" class="show-dot${i ? '' : ' on'}" data-show="${i}" aria-label="${esc(x[state.lang][0])}"><i></i></button>`).join('')}</div></div></section>`;
+}
+/* ---------------- The opening: Khamis Mushait in 3D, and three doors into the platform ----------------
+   The town follows the hour in Khamis. It is decoration with a purpose: turning it shows the hospital, the heritage houses
+   and the mosque, and each door turns the town towards it. Every link in the town also exists as an ordinary tile. */
+const TOWN = {
+  ar: { h: 'وش تبي تعرف اليوم؟', sub: 'اختر من أنت، ونوصلك للي يهمك في لمسة.', roomSub: 'كل اللي تحتاجه وأنت على سريرك.', who: 'من أنت؟', drag: 'اسحب ولفّ خميس مشيط', left: 'لفّ المدينة لليسار', right: 'لفّ المدينة لليمين', scene: 'مجسم خميس مشيط: مستشفى الحياة، وبيوت عسير التراثية، والجامع، وجبال السروات', quick: 'وصول سريع', pins: { hospital: 'افهم حالتي', home: 'قبل البيت', mosque: 'السكينة والعبادة', dallah: 'قل رأيك' },
+    people: { patient: ['أنا مريض', 'حالتي وعلاجي'], companion: ['أنا مرافق', 'كيف أساعده'], visitor: ['أنا زائر', 'زيارة وصحة'] } },
+  en: { h: 'What would you like to know today?', sub: 'Tell us who you are and we take you straight there.', roomSub: 'Everything you need, from your bed.', who: 'Who are you?', drag: 'Drag to turn Khamis Mushait', left: 'Turn the town left', right: 'Turn the town right', scene: 'A model of Khamis Mushait: Hayat hospital, the heritage houses of Asir, the mosque and the Sarawat mountains', quick: 'Quick access', pins: { hospital: 'My condition', home: 'Going home', mosque: 'Prayer and calm', dallah: 'Tell us' },
+    people: { patient: ['Patient', 'My care'], companion: ['Companion', 'How to help'], visitor: ['Visitor', 'Visit and health'] } }
+};
+const W = k => TOWN[state.lang][k];
+const who = { get: () => { const w = store.get('hh-who', ''); return TOWN.ar.people[w] ? w : 'patient'; }, set: w => store.set('hh-who', w) };
+const LINE = {
+  patient: '<path d="M3 18v-7M3 14h18v4M21 14v-1a3 3 0 0 0-3-3h-7v4"/><circle cx="7" cy="10.500" r="1.800"/><path d="M15 3v4M13 5h4"/>',
+  companion: '<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.300"/><path d="M2.500 20c0-3.500 2.300-6 5.500-6s5.500 2.500 5.500 6M15 14.600c3.500-.900 6.500 1.200 6.500 5.400"/>',
+  visitor: '<path d="M12 21c-4.500-3-8-6.300-8-10.300C4 8 5.900 6.200 8.200 6.200c1.600 0 3 .900 3.800 2.200.800-1.300 2.200-2.200 3.800-2.200C18.100 6.200 20 8 20 10.700c0 4-3.500 7.300-8 10.300z"/>',
+  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4M12 3V2"/>', ask: '<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9a2 2 0 1 1 2.700 1.900c-.500.200-.700.500-.700 1.100M12 14v.01"/>', video: '<rect x="3" y="6" width="12" height="12" rx="2.500"/><path d="m15 11 6-3.500v9L15 13z"/>',
+  home: '<path d="m3 11 9-7 9 7M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>', track: '<circle cx="11" cy="11" r="6.500"/><path d="m20.500 20.500-4.800-4.800M8.500 11l1.800 1.800 3.200-3.400"/>', move: '<circle cx="12" cy="4.500" r="2"/><path d="M12 8v6l-3.500 6M12 14l3.500 6M7 11l5-2.500 5 2.500"/>',
+  alert: '<path d="M12 3.500 2.500 20h19zM12 10v4.500M12 17.500v.01"/>', chat: '<path d="M4 5h16v11H9l-5 4zM8 9.500h8M8 12.500h5"/>', rest: '<path d="M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z"/>', hands: '<path d="M12 3s5 5.200 5 9a5 5 0 0 1-10 0c0-3.800 5-9 5-9zM10 13.500a2.200 2.200 0 0 0 2 1.700"/>', doctor: '<path d="M6 3v5a4 4 0 0 0 8 0V3M10 12v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>', leaf: '<path d="M5 19C5 10 10 5 20 4c0 10-5 15-13 14M5 21c1-4 4-8 9-10"/>', cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/>'
+};
+const line = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${LINE[k]}</svg>`;
+/** Each door: one large photo card first, then five short ones. "voice:" opens the message form at that stage. */
+const DOORS = {
+  patient: { img: 'assets/topics/patient-rights.webp', at: '60% 30%', to: '#/plan', ar: ['افهم حالتك', 'اختر حالتك، ونرتب لك المهم في دقايق.', 'ابدأ خطتي'], en: ['Understand your condition', 'Pick your condition and we line up what matters.', 'Start my plan'],
+    tiles: [['bell', 'voice:urgent_inpatient', 'أحتاج شي الآن', 'يوصل لفريق تجربة المريض', 'I need something now', 'Goes to the patient experience team', 'hot'], ['ask', '#/topic/questions-for-your-doctor', 'قبل ما تقابل طبيبك', 'أسئلة تفيدك', 'Before you see your doctor', 'Questions worth asking'], ['video', '#/videos', 'أطباؤنا بالفيديو', 'شرح مباشر لك', 'Our doctors on video', 'Explained to you'], ['home', '#/plan/home', 'بطلع للبيت قريب', 'تأكد من هذي', 'Going home soon', 'Check these first'], ['track', '#/voice', 'وين وصلت ملاحظتي؟', 'تابعها برقمها', 'Where is my message?', 'Follow it by number']] },
+  companion: { img: 'assets/topics/companion-guide.webp', at: '50% 35%', to: '#/topic/companion-guide', ar: ['دليل المرافق', 'وجودك يفرق. اعرف كيف تساعده وترتاح.', 'افتح الدليل'], en: ['The companion guide', 'Your presence matters. How to help, and rest too.', 'Open the guide'],
+    tiles: [['alert', '#/topic/when-to-go-er', 'علامات ما تنتظر', 'متى تطلب مساعدة فورًا', 'Signs that cannot wait', 'When to get help at once', 'hot'], ['move', '#/topic/safe-transfers', 'ساعده يتحرك بأمان', 'له ولظهرك', 'Help them move safely', 'For them and your back'], ['chat', 'voice:inpatient', 'كلّم الفريق', 'سؤال أو ملاحظة', 'Talk to the team', 'A question or a concern'], ['home', '#/plan/home', 'رجعتكم للبيت', 'جهّز له كل شي', 'Going home together', 'Get everything ready'], ['rest', '#/topic/caregiver-wellbeing', 'لا تنسى نفسك', 'راحتك من راحته', 'Look after yourself', 'Your rest helps them']] },
+  visitor: { img: 'assets/topics/hospital-visitors.webp', at: '50% 40%', to: '#/topic/hospital-visitors', ar: ['زيارة تفرح المريض', 'متى تزور، وكم تجلس، ووش تجيب معك.', 'اقرأ في دقيقتين'], en: ['A visit that lifts them', 'When to come, how long to stay, what to bring.', 'A two-minute read'],
+    tiles: [['hands', '#/topic/hand-hygiene', 'نظّف يديك أول', 'تحميه وتحمي أهلك', 'Clean your hands first', 'Protects them and you'], ['doctor', '#/doctors', 'تعرّف على أطبائنا', 'تخصصاتهم وخبراتهم', 'Meet our doctors', 'Specialties and experience'], ['leaf', '#/library?g=wellbeing', 'صحتك أنت', 'نوم وأكل وحركة', 'Your own health', 'Sleep, food and movement'], ['cal', '#/days', 'مناسبات صحية', 'وش يصير هالشهر', 'Health days', 'What is on this month'], ['chat', 'voice:visitor', 'قل رأيك', 'ملاحظة أو شكر', 'Tell us', 'A concern or a thank-you']] }
+};
+/** A tile is a link, or a button when it opens the message form. */
+function doorTag(to, cls, inner) {
+  const v = to.startsWith('voice:') ? to.slice(6) : '';
+  return v && !STATIC ? `<button type="button" class="${cls}" data-open-voice="${esc(v)}">${inner}</button>` : `<a class="${cls}" href="${v ? '#/voice' : esc(to)}">${inner}</a>`;
+}
+function quickHTML() {
+  const d = DOORS[who.get()]; const L2 = d[state.lang]; const ar = state.lang === 'ar'; const r = room.get();
+  const mine = who.get() === 'patient' && myPlan(); const next = mine ? nextInPlan(mine) : null;
+  const big = next ? [P('mine'), L(next.title), P('cont')] : L2;
+  return `<div class="doors">${doorTag(next ? `#/topic/${next.id}` : d.to, 'door-big', `<img src="${esc(next ? topicImg(next) : cover(d.img))}" alt="" style="object-position:${next ? 'center' : d.at}"><span><b>${esc(big[0])}</b><small>${esc(big[1])}</small><em>${esc(big[2])} <i aria-hidden="true">${ar ? '←' : '→'}</i></em></span>`)}
+    ${d.tiles.map(x => doorTag(x[1], `door ${x[6] || ''}`, `<i aria-hidden="true">${line(x[0])}</i><b>${esc(ar ? x[2] : x[4])}</b><small>${esc(ar ? x[3] : x[5])}</small>`)).join('')}</div>
+    ${r || who.get() !== 'visitor' ? `<p class="room-bell">🔔 ${esc(P('bell'))}</p>` : ''}`;
+}
+const khamisHour = () => (new Date().getUTCHours() + 3) % 24 + new Date().getUTCMinutes() / 60;
+const skyNow = () => { const h = khamisHour(); return h < 5 || h >= 18.7 ? 'night' : h < 7 ? 'dawn' : h < 16.4 ? 'day' : 'sunset'; };
+function townHTML() {
+  const r = room.get(); const me = who.get(); const sky = skyNow();
+  return `<section class="town" id="town" data-sky="${sky}"><div class="town-sky" aria-hidden="true"></div>
+    <div class="town-in"><div class="town-text"><span class="town-hi">${esc(greeting())}${r ? `<b class="town-room">${esc(P('room')(r))}</b><button type="button" class="town-link" data-room-clear>${esc(P('notRoom'))}</button>` : ''}</span><h1>${esc(r ? P('roomHi') : W('h'))}</h1><p>${esc(r ? W('roomSub') : W('sub'))}</p></div>
+    <div class="town-stage" id="townStage"><img class="town-still" src="assets/scene/${sky}.webp" alt="${esc(W('scene'))}" width="1112" height="800" fetchpriority="high"><div class="town-pins" id="townPins" hidden>${[['hospital', '#/plan'], ['home', '#/plan/home'], ['mosque', '#/topic/spiritual-care-in-hospital'], ['dallah', '#/voice']].map(([id, to]) => `<a class="pin" data-pin="${id}" href="${to}" tabindex="-1" aria-hidden="true"><span>${esc(W('pins')[id])}</span></a>`).join('')}</div>
+      <button type="button" class="town-turn l" data-turn="-1" aria-label="${esc(W('left'))}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" class="town-turn r" data-turn="1" aria-label="${esc(W('right'))}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><span class="town-hint" id="townHint" hidden>${esc(W('drag'))}</span></div>
+    <div class="town-who" role="group" aria-label="${esc(W('who'))}">${Object.entries(W('people')).map(([id, x]) => `<button type="button" data-who="${id}" aria-pressed="${id === me}">${line(id)}<span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></span></button>`).join('')}</div></div></section>`;
+}
+/** The 3D town is an extra: it loads after the page is ready, only on phones that can run it, and it rests when out of sight. */
+let townWaits = false; let town3d = null; let townSeen = null; let townJs = null;
+const townAllowed = () => { const n = navigator.connection || {}; return !matchMedia('(prefers-reduced-motion: reduce)').matches && !n.saveData && (navigator.deviceMemory || 8) >= 2 && !/2g/.test(n.effectiveType || '') && !!window.WebGLRenderingContext; };
+function wireTown() {
+  const box = $('#town'); if (!box) return;
+  box.querySelectorAll('[data-who]').forEach(b => { b.onclick = () => { who.set(b.dataset.who); box.querySelectorAll('[data-who]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); const q = $('#quickBox'); q.innerHTML = quickHTML(); q.classList.remove('swap'); void q.offsetWidth; q.classList.add('swap'); town3d?.api.look(b.dataset.who); }; });
+  box.querySelectorAll('[data-turn]').forEach(b => { b.onclick = () => town3d?.api.turn(+b.dataset.turn); });
+  if (!townAllowed()) return;
+  const go = () => startTown().catch(() => { /* the still picture stays */ });
+  if (town3d) go(); else { const later = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 400)); if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }); }
+}
+async function startTown() {
+  // A QR code that opens a topic straight away must not pay for a scene nobody sees: it starts when the topic closes.
+  if (document.body.classList.contains('locked')) { townWaits = true; return; }
+  townWaits = false;
+  const sky = skyNow();
+  if (town3d && town3d.sky !== sky) { town3d.api.stop(); town3d = null; }
+  if (!town3d) {
+    townJs ||= new Promise((ok, no) => { const x = document.createElement('script'); x.src = `scene.js?v=${CONTENT_VERSION}`; x.onload = ok; x.onerror = () => { townJs = null; no(new Error('scene')); }; document.head.append(x); });
+    await townJs; if (town3d || !$('#townStage')) return; if (document.body.classList.contains('locked')) { townWaits = true; return; }
+    const mark = new Image(); mark.src = 'assets/brand/logo.svg'; await mark.decode().catch(() => {});
+    const logo = window.HayatScene.canvasTex(1024, 244, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); const k = Math.min(w * .92 / 360, h * .8 / 68); if (mark.naturalWidth) g.drawImage(mark, (w - 360 * k) / 2, (h - 68 * k) / 2, 360 * k, 68 * k); });
+    const stage = $('#townStage'); if (!stage || town3d) return;
+    const canvas = document.createElement('canvas'); canvas.className = 'town-3d'; canvas.setAttribute('aria-hidden', 'true'); stage.prepend(canvas);
+    const low = (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4; let first = true;
+    // Labels never sit on top of each other: the one this visitor needs most wins the space.
+    const wants = { patient: ['hospital', 'home', 'mosque', 'dallah'], companion: ['home', 'hospital', 'dallah', 'mosque'], visitor: ['mosque', 'dallah', 'hospital', 'home'] };
+    const onFrame = pins => {
+      if (first) { first = false; canvas.closest('.town')?.classList.add('live'); }
+      const w = canvas.clientWidth; const taken = [];
+      for (const id of wants[who.get()]) {
+        const p = pins.find(x => x.id === id); const el = document.querySelector(`[data-pin="${id}"]`); if (!p || !el) continue;
+        const half = (el.firstElementChild.offsetWidth || 90) / 2 + (el.classList.contains('off') ? 10 : 2);
+        const show = p.near > -.6 && p.x > half + 4 && p.x < w - half - 4 && !taken.some(o => Math.abs(o.x - p.x) < o.half + half && Math.abs(o.y - p.y) < 40);
+        if (show) taken.push({ x: p.x, y: p.y, half });
+        el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; el.classList.toggle('off', !show);
+      }
+    };
+    try { town3d = { sky, canvas, api: window.HayatScene.mount(canvas, { sky, low, logo, focus: who.get(), onFrame, onLost: endTown }) }; } catch { canvas.remove(); return; }
+  } else { $('#townStage').prepend(town3d.canvas); $('#town').classList.add('live'); town3d.api.run(false); town3d.api.run(true); town3d.api.look(who.get()); }
+  const box = $('#town'); box.querySelectorAll('#townPins, .town-turn').forEach(x => { x.hidden = false; });
+  const hint = $('#townHint'); if (!store.get('hh-turned', 0)) { hint.hidden = false; setTimeout(() => { hint.style.opacity = 0; }, 7000); const done = () => { store.set('hh-turned', 1); hint.hidden = true; }; town3d.canvas.addEventListener('pointerdown', done, { once: true }); box.querySelectorAll('.town-turn').forEach(b => b.addEventListener('click', done, { once: true })); }
+  townSeen?.disconnect(); if ('IntersectionObserver' in window) { townSeen = new IntersectionObserver(e => town3d?.api.run((townInView = e[e.length - 1].isIntersecting) && townMayRun())); townSeen.observe(box); }
+}
+function endTown() { town3d?.api.stop(); town3d?.canvas.remove(); town3d = null; const b = $('#town'); if (b) { b.classList.remove('live'); b.querySelectorAll('#townPins, .town-turn, #townHint').forEach(x => { x.hidden = true; }); } }
+let townInView = true;
+const townMayRun = () => !document.hidden && !document.body.classList.contains('locked') && !!$('#town');
+/** The scene rests behind an open sheet, and starts late when a topic was opened first. */
+function townSync() { if (townWaits && townMayRun()) startTown().catch(() => {}); else town3d?.api.run(townInView && townMayRun()); }
+document.addEventListener('visibilitychange', townSync);
+// Hand the graphics memory back when leaving the page; coming back with the Back button builds it again.
+addEventListener('pagehide', () => { if (town3d) { endTown(); townWaits = true; } });
+addEventListener('pageshow', e => { if (e.persisted) townSync(); });
 function searchBox(videos, doctors) {
   return `<section class="wrap find"><form class="hero-search" id="heroSearch" role="search">${icon.search}<input id="heroQ" type="search" placeholder="${esc(T('searchPh'))}" aria-label="${esc(T('search'))}" autocomplete="off"><button type="submit">${esc(T('search'))}</button></form>
     <div class="suggest" role="group" aria-label="${esc(P('try'))}">${T('suggest').map(s => `<button type="button" data-suggest="${esc(s)}">${esc(s)}</button>`).join('')}</div>
@@ -640,6 +748,14 @@ function gistHTML(t) {
   const pick = (kind, n) => (t.stories || []).filter(s => s.kind === kind).flatMap(s => LA(s.points)).slice(0, n);
   const rows = [...pick('do', 2).map(x => ['do', '✅', P('gDo'), x]), ...pick('avoid', 1).map(x => ['avoid', '⛔', P('gAvoid'), x]), ...(LA(t.redFlags).slice(0, 1)).map(x => ['help', '🚨', P('gHelp'), x])];
   return rows.length < 2 ? '' : `<section class="gist" aria-labelledby="gistT"><h2 id="gistT">⚡ ${esc(P('gist'))}</h2><ul>${rows.map(([k, ic, tag, x]) => `<li class="${k}"><i aria-hidden="true">${ic}</i><span><b>${esc(tag)}</b> ${esc(x)}</span></li>`).join('')}</ul></section>`;
+}
+/** Real clinical photos (skin, wounds, bites) stay hidden, and are not even downloaded, until the reader says yes. */
+function clinicalHTML(t, view = 'ask') {
+  const c = state.media.clinical?.[t.id]; if (!c) return '';
+  const src = safeUrl(c.src) || c.src;
+  if (view === 'show') return `<div class="clin open"><figure tabindex="-1"><img src="${esc(src)}" alt="${esc(L(c.what))}" width="960" height="600"><figcaption><b>${esc(L(c.what))}</b><span>${esc(P('clinNote'))}</span><small>${esc(T('imgCredit'))} ${esc(c.creator || '')}${c.license ? ` — ${esc(c.license)}` : ''} · <a href="${esc(safeUrl(c.landing) || '#')}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></small></figcaption></figure><button class="chip" type="button" data-clin="no">🙈 ${esc(P('clinHide'))}</button></div>`;
+  if (view === 'no') return `<div class="clin shut"><span>🙈 ${esc(P('clinLater'))}</span><button class="link" type="button" data-clin="yes">${esc(P('clinYes'))}</button></div>`;
+  return `<div class="clin"><h3>🛡️ ${esc(P('clinT'))}</h3><p>${esc(P('clinB'))}</p><p class="clin-what"><b>${esc(P('clinWhat'))}</b> ${esc(L(c.what))}</p><div class="clin-btns"><button class="chip" type="button" data-clin="yes">👁️ ${esc(P('clinYes'))}</button><button class="chip" type="button" data-clin="no">${esc(P('clinNo'))}</button></div></div>`;
 }
 function askHTML() { return `<section class="t-section"><div class="ask3"><h3>🩺 ${esc(P('teach'))}</h3><p>${esc(P('teachS'))}</p><ol>${P('q').map(q => `<li>${esc(q)}</li>`).join('')}</ol><p class="ask-back">🗣️ ${esc(P('back'))}</p><button class="chip" type="button" id="copyAsk">${esc(P('copyQ'))}</button></div></section>`; }
 const topicLink = id => `${location.origin}${location.pathname}?src=whatsapp#/topic/${id}`;
@@ -680,9 +796,12 @@ function viewHome() {
   const vids = state.managed.videos.slice(0, 10);
   const docs = state.managed.doctors.slice(0, 14);
   return `
-  ${room.get() ? roomHome() : showHTML()}
+  ${townHTML()}
+  <section class="wrap quick-wrap" id="quickBox" aria-label="${esc(W('quick'))}">${quickHTML()}</section>
   ${searchBox(vids.length, docs.length)}
   ${planHome()}
+  ${showHTML()}
+  ${winsHTML()}
 
   ${main ? `<section class="wrap section today reveal"><div class="today-card" style="--accent:${esc(main.ev.color || '#0078BF')}">
     <div class="today-top"><div class="today-icon" aria-hidden="true">${esc(main.ev.icon || '📅')}</div><div><span class="today-when">${esc(T('todayKicker'))} • ${esc(relLabel(main))} • ${esc(fmtDate(main.start))}</span><h3>${esc(L(main.ev.title))}</h3></div></div>
@@ -874,7 +993,7 @@ function viewVoice(params = new URLSearchParams()) {
     </div>
     ${voiceHelp()}
     <p class="safety-note">${esc(T('safety'))}</p>
-  </section>`;
+  </section>${winsHTML(false)}`;
 }
 
 /* ---------------- Router ---------------- */
@@ -907,7 +1026,7 @@ function route() {
   }
 }
 function renderView(view, params) {
-  state.view = view; rendered = true;
+  state.view = view; rendered = true; if (view !== 'home') { townSeen?.disconnect(); town3d?.api.run(false); }
   const html = { home: viewHome, library: viewLibrary, videos: viewVideos, doctors: viewDoctors, days: viewDays, voice: viewVoice, privacy: viewPrivacy, plan: viewPlan }[view](params);
   $('#app').innerHTML = html;
   $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === view));
@@ -946,7 +1065,7 @@ function wireView(view) {
     const dd = e.target.closest('[data-day]'); if (dd) { const v = dd.dataset.day; state.daysSel = state.daysSel === v ? null : v; const y = window.scrollY; renderView('days'); window.scrollTo(0, y); return; }
   };
   if (view === 'home') {
-    wireShow();
+    wireTown(); wireShow();
     $('#heroSearch')?.addEventListener('submit', e => { e.preventDefault(); const q = $('#heroQ').value.trim(); location.hash = `#/library?g=all&q=${encodeURIComponent(q)}`; });
   }
   if (view === 'library') {
@@ -964,7 +1083,7 @@ function wireView(view) {
 
 /* ---------------- Topic experience ---------------- */
 function lockBody(on) {
-  document.body.classList.toggle('locked', on);
+  document.body.classList.toggle('locked', on); townSync();
   ['#topbar', '#announce', '#app', '.site-footer', '.tabbar'].forEach(sel => { const el = $(sel); if (el) el.inert = on; });
 }
 async function loadTopic(id) {
@@ -1040,7 +1159,7 @@ function quizHTML() {
 function renderTopic() {
   const t = state.topic; const g = GROUPS[t.group] || {};
   const checks = LA(t.checklist); const checked = new Set(store.get(`hh-check-${t.id}`, []));
-  const credit = t.image === state.base.find(x => x.id === t.id)?.image ? state.media.credits?.[t.id] : null;
+  const credit = topicImg(t) === state.base.find(x => x.id === t.id)?.image ? state.media.credits?.[t.id] : null;
   const related = state.index.filter(x => x.group === t.group && x.id !== t.id).slice(0, 4);
   const specs = specialtiesForTopic(t); const vids = state.managed.videos.filter(v => v.topicId === t.id).concat(state.managed.videos.filter(v => v.topicId !== t.id && specs.includes(v.topicId))).slice(0, 4);
   let n = 0; const num = () => `<span class="num">${++n}</span>`;
@@ -1049,6 +1168,7 @@ function renderTopic() {
       <div class="t-meta"><span>${icon.clock}${esc(T('minutes')(t.minutes || 3))}</span><span>📖 ${esc(T('stories')((t.stories || []).length))}</span></div></div></header>
     <div class="listen-bar"><button type="button" id="listenBtn">${icon.speaker}<span>${esc(T('listen'))}</span></button><small>${esc(T('listenHint'))}</small></div>
     ${gistHTML(t)}
+    <div id="clinical" aria-live="polite">${clinicalHTML(t)}</div>
     <section class="t-section"><h2>${num()}${esc(T('secStory'))}</h2><div id="storyWrap">${storyHTML()}</div></section>
     ${(t.myths || []).length ? `<section class="t-section"><h2>${num()}${esc(T('secMyth'))}</h2><div class="myths">${t.myths.map((m, j) => `<button class="flip" type="button" data-flip="${j}" aria-pressed="false"><div class="flip-in"><div class="flip-face flip-front"><span class="tag">🤔 ${esc(T('myth'))}</span><p>${esc(L(m.myth))}</p><small>${esc(T('mythTap'))}</small></div><div class="flip-face flip-back"><span class="tag">✅ ${esc(T('fact'))}</span><p>${esc(L(m.fact))}</p></div></div></button>`).join('')}</div></section>` : ''}
     ${(t.quiz || []).length ? `<section class="t-section"><h2>${num()}${esc(T('secQuiz'))}</h2><div id="quizWrap">${quizHTML()}</div></section>` : ''}
@@ -1090,6 +1210,8 @@ function wireTopic() {
     if (e.target.closest('#doneSave')) { toggleSave(); return; }
     if (e.target.closest('#doneShare')) { shareTopic(); return; }
     if (e.target.closest('#doneWa')) { track('share', state.topic.id); return; }
+    const clin = e.target.closest('[data-clin]')?.dataset.clin;
+    if (clin) { const box = $('#clinical'); box.innerHTML = clinicalHTML(state.topic, clin === 'yes' ? 'show' : 'no'); (box.querySelector('figure') || box.querySelector('button'))?.focus({ preventScroll: true }); return; }
     if (e.target.closest('#copyAsk')) { navigator.clipboard?.writeText(P('q').map((q, i) => `${i + 1}. ${q}`).join('\n')).then(() => toast(T('copied')), () => {}); return; }
     if (e.target.closest('#listenBtn')) { toggleSpeech(); }
   };
