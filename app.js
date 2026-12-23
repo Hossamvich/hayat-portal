@@ -1,7 +1,7 @@
 /* Hayat Healthcare — Patient & Family Education Hub · v13 */
 'use strict';
 
-const CONTENT_VERSION = '14.1';
+const CONTENT_VERSION = '14.2';
 
 /* ---------------- Runtime config (config.json next to index.html) ----------------
    apiBase absent or ""  => the API lives on this same origin (the worker, localhost, a LAN preview)
@@ -319,7 +319,7 @@ function imgTag(src, alt = '', cls = '', extra = '') { return `<img ${cls ? `cla
 function initials(name) { const c = String(name || '').replace(/^(?:د\.?|دكتور|dr\.?)\s*/i, '').trim().split(/\s+/); return (c.length > 1 ? c[0][0] + c[c.length - 1][0] : (c[0] || '').slice(0, 2)).toUpperCase(); }
 function doctorPhoto(d) { return keyUrl(d.photoKey) || state.media.doctors?.[d.id]?.portrait || mediaUrl(d.photoUrl); }
 function videoPoster(v) {
-  const uploaded = /^\/api\/media\//.test(v.posterUrl || '') ? mediaUrl(v.posterUrl) : '';
+  const uploaded = /^\/api\/media\//.test(v.posterUrl || '') ? mediaUrl(v.posterUrl) : videoSource(v).poster || '';
   const own = uploaded || state.media.videos?.[v.id]?.poster || mediaUrl(v.posterUrl); if (own) return own;
   const s = videoSource(v); return s.kind === 'youtube' ? `https://i.ytimg.com/vi/${s.id}/hqdefault.jpg` : '';
 }
@@ -333,11 +333,14 @@ function videoSource(v) {
   const host = u.hostname.toLowerCase().replace(/^(?:www|m|music)\./, '');
   if (host === 'youtu.be' || host === 'youtube.com' || host === 'youtube-nocookie.com') {
     const id = host === 'youtu.be' ? u.pathname.split('/')[1] : (u.searchParams.get('v') || u.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/]+)/)?.[1]);
-    return /^[\w-]{11}$/.test(id || '') ? { kind: 'youtube', id, src: `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1&autoplay=1&hl=${state.lang}` } : { kind: 'none' };
+    return /^[\w-]{11}$/.test(id || '') ? { kind: 'youtube', id, tall: u.pathname.startsWith('/shorts/'), src: `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1&autoplay=1&hl=${state.lang}` } : { kind: 'none' };
   }
   if (host === 'drive.google.com' || host === 'docs.google.com') {
     const id = u.pathname.match(/\/d\/([\w-]+)/)?.[1] || u.searchParams.get('id') || '';
-    return /^[\w-]{20,100}$/.test(id) ? { kind: 'drive', id, src: `https://drive.google.com/file/d/${id}/preview` } : { kind: 'none' };
+    if (!/^[\w-]{20,100}$/.test(id)) return { kind: 'none' };
+    // Our own light copy plays in the page's player; Google's player is only the last resort.
+    const c = state.media.clips; const src = `https://drive.google.com/file/d/${id}/preview`;
+    return c?.ids?.includes(id) ? { kind: 'file', id, tall: true, src: `${c.hosts[0]}v/${id}.mp4`, more: c.hosts.slice(1).map(h => `${h}v/${id}.mp4`), frame: src, poster: `assets/clips/${id}.webp` } : { kind: 'drive', id, src };
   }
   if (/\.(?:mp4|webm|mov|m4v)$/i.test(u.pathname)) return { kind: 'file', src: u.href };
   return { kind: 'link', src: u.href };
@@ -662,7 +665,7 @@ function townHTML() {
   const r = room.get(); const me = who.get(); const sky = skyNow();
   return `<section class="town" id="town" data-sky="${sky}"><div class="town-sky" aria-hidden="true"></div>
     <div class="town-in"><div class="town-text"><span class="town-hi">${esc(greeting())}${r ? `<b class="town-room">${esc(P('room')(r))}</b><button type="button" class="town-link" data-room-clear>${esc(P('notRoom'))}</button>` : ''}</span><h1>${esc(r ? P('roomHi') : W('h'))}</h1><p>${esc(r ? W('roomSub') : W('sub'))}</p></div>
-    <div class="town-stage" id="townStage"><img class="town-still" src="assets/scene/${sky}.webp" alt="${esc(W('scene'))}" width="1112" height="800" fetchpriority="high"><div class="town-pins" id="townPins" hidden>${[['hospital', '#/plan'], ['home', '#/plan/home'], ['mosque', '#/topic/spiritual-care-in-hospital'], ['dallah', '#/voice']].map(([id, to]) => `<a class="pin" data-pin="${id}" href="${to}" tabindex="-1" aria-hidden="true"><span>${esc(W('pins')[id])}</span></a>`).join('')}</div>
+    <div class="town-stage" id="townStage"><img class="town-still" src="assets/scene/${sky}.webp" alt="${esc(W('scene'))}" width="1112" height="800" fetchpriority="high"><div class="town-pins" id="townPins">${[['hospital', '#/plan'], ['home', '#/plan/home'], ['mosque', '#/topic/spiritual-care-in-hospital'], ['dallah', '#/voice']].map(([id, to]) => `<a class="pin" data-pin="${id}" href="${to}" tabindex="-1" aria-hidden="true"><span>${esc(W('pins')[id])}</span><i></i></a>`).join('')}</div>
       <button type="button" class="town-turn l" data-turn="-1" aria-label="${esc(W('left'))}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" class="town-turn r" data-turn="1" aria-label="${esc(W('right'))}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><span class="town-hint" id="townHint" hidden>${esc(W('drag'))}</span></div>
     <div class="town-who" role="group" aria-label="${esc(W('who'))}">${Object.entries(W('people')).map(([id, x]) => `<button type="button" data-who="${id}" aria-pressed="${id === me}">${line(id)}<span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></span></button>`).join('')}</div></div></section>`;
 }
@@ -673,10 +676,32 @@ function wireTown() {
   const box = $('#town'); if (!box) return;
   box.querySelectorAll('[data-who]').forEach(b => { b.onclick = () => { who.set(b.dataset.who); box.querySelectorAll('[data-who]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); const q = $('#quickBox'); q.innerHTML = quickHTML(); q.classList.remove('swap'); void q.offsetWidth; q.classList.add('swap'); town3d?.api.look(b.dataset.who); }; });
   box.querySelectorAll('[data-turn]').forEach(b => { b.onclick = () => town3d?.api.turn(+b.dataset.turn); });
+  stillPins(); document.fonts?.ready.then(stillPins);
   if (!townAllowed()) return;
   const go = () => startTown().catch(() => { /* the still picture stays */ });
   if (town3d) go(); else { const later = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 400)); if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }); }
 }
+/** Every label stays on screen the whole time: it follows its place, slides over its neighbours instead of covering them, and a thin line keeps pointing at the place. */
+const pinSide = {};
+function placePins(pins, w) {
+  const list = pins.map(p => { const el = document.querySelector(`[data-pin="${p.id}"]`); if (!el) return null; const s = el.firstElementChild; const half = (s.offsetWidth || 80) / 2; return { ...p, el, half, h: s.offsetHeight || 30, lx: Math.min(w - half - 4, Math.max(half + 4, p.x)), ly: p.y - 12 }; }).filter(Boolean);
+  for (let k = 0; k < 6; k++) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = list[i], b = list[j], key = a.id + b.id, gap = Math.abs(a.lx - b.lx) - a.half - b.half;
+    if (gap > 26) { if (!k) delete pinSide[key]; continue; }
+    // The closer two labels come sideways, the further apart they slide, so nothing jumps.
+    const u = Math.min(1, (26 - gap) / 22), need = (a.h + 5) * u * u * (3 - 2 * u); pinSide[key] ||= a.ly <= b.ly ? -1 : 1;
+    const miss = need - (a.ly - b.ly) * pinSide[key]; if (miss > .2) { a.ly += pinSide[key] * miss / 2; b.ly -= pinSide[key] * miss / 2; }
+  }
+  const over = Math.min(0, ...list.map(p => p.ly - p.h - 2)); // never above the picture
+  for (const p of list) {
+    const ly = p.ly - over, dx = p.x - p.lx, dy = Math.max(0, p.y - ly);
+    p.el.style.transform = `translate(${p.lx.toFixed(1)}px,${ly.toFixed(1)}px)`; const line = p.el.lastElementChild; line.style.height = `${Math.hypot(dx, dy).toFixed(1)}px`; line.style.transform = `rotate(${(-Math.atan2(dx, dy)).toFixed(3)}rad)`;
+  }
+}
+/** Where the four places are in the still picture (share of its width and height). */
+const STILL_PINS = { hospital: [.494, .384], home: [.236, .413], mosque: [.81, .405], dallah: [.188, .533] };
+function stillPins() { const st = $('#townStage'); if (!st || town3d) return; const w = st.clientWidth, h = st.clientHeight, k = Math.min(w / 1112, h / 800); placePins(Object.entries(STILL_PINS).map(([id, [x, y]]) => ({ id, x: w / 2 + (x - .5) * 1112 * k, y: h / 2 + (y - .5) * 800 * k })), w); }
+addEventListener('resize', () => stillPins());
 async function startTown() {
   // A QR code that opens a topic straight away must not pay for a scene nobody sees: it starts when the topic closes.
   if (document.body.classList.contains('locked')) { townWaits = true; return; }
@@ -691,26 +716,14 @@ async function startTown() {
     const stage = $('#townStage'); if (!stage || town3d) return;
     const canvas = document.createElement('canvas'); canvas.className = 'town-3d'; canvas.setAttribute('aria-hidden', 'true'); stage.prepend(canvas);
     const low = (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4; let first = true;
-    // Labels never sit on top of each other: the one this visitor needs most wins the space.
-    const wants = { patient: ['hospital', 'home', 'mosque', 'dallah'], companion: ['home', 'hospital', 'dallah', 'mosque'], visitor: ['mosque', 'dallah', 'hospital', 'home'] };
-    const onFrame = pins => {
-      if (first) { first = false; canvas.closest('.town')?.classList.add('live'); }
-      const w = canvas.clientWidth; const taken = [];
-      for (const id of wants[who.get()]) {
-        const p = pins.find(x => x.id === id); const el = document.querySelector(`[data-pin="${id}"]`); if (!p || !el) continue;
-        const half = (el.firstElementChild.offsetWidth || 90) / 2 + (el.classList.contains('off') ? 10 : 2);
-        const show = p.near > -.6 && p.x > half + 4 && p.x < w - half - 4 && !taken.some(o => Math.abs(o.x - p.x) < o.half + half && Math.abs(o.y - p.y) < 40);
-        if (show) taken.push({ x: p.x, y: p.y, half });
-        el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; el.classList.toggle('off', !show);
-      }
-    };
+    const onFrame = pins => { if (first) { first = false; canvas.closest('.town')?.classList.add('live'); } placePins(pins, canvas.clientWidth); };
     try { town3d = { sky, canvas, api: window.HayatScene.mount(canvas, { sky, low, logo, focus: who.get(), onFrame, onLost: endTown }) }; } catch { canvas.remove(); return; }
   } else { $('#townStage').prepend(town3d.canvas); $('#town').classList.add('live'); town3d.api.run(false); town3d.api.run(true); town3d.api.look(who.get()); }
-  const box = $('#town'); box.querySelectorAll('#townPins, .town-turn').forEach(x => { x.hidden = false; });
+  const box = $('#town'); box.querySelectorAll('.town-turn').forEach(x => { x.hidden = false; });
   const hint = $('#townHint'); if (!store.get('hh-turned', 0)) { hint.hidden = false; setTimeout(() => { hint.style.opacity = 0; }, 7000); const done = () => { store.set('hh-turned', 1); hint.hidden = true; }; town3d.canvas.addEventListener('pointerdown', done, { once: true }); box.querySelectorAll('.town-turn').forEach(b => b.addEventListener('click', done, { once: true })); }
   townSeen?.disconnect(); if ('IntersectionObserver' in window) { townSeen = new IntersectionObserver(e => town3d?.api.run((townInView = e[e.length - 1].isIntersecting) && townMayRun())); townSeen.observe(box); }
 }
-function endTown() { town3d?.api.stop(); town3d?.canvas.remove(); town3d = null; const b = $('#town'); if (b) { b.classList.remove('live'); b.querySelectorAll('#townPins, .town-turn, #townHint').forEach(x => { x.hidden = true; }); } }
+function endTown() { town3d?.api.stop(); town3d?.canvas.remove(); town3d = null; const b = $('#town'); if (b) { b.classList.remove('live'); b.querySelectorAll('.town-turn, #townHint').forEach(x => { x.hidden = true; }); stillPins(); } }
 let townInView = true;
 const townMayRun = () => !document.hidden && !document.body.classList.contains('locked') && !!$('#town');
 /** The scene rests behind an open sheet, and starts late when a topic was opened first. */
@@ -900,12 +913,12 @@ function viewVideos() {
   const vids = state.managed.videos;
   const specs = [...new Set(vids.map(v => v.topicId).filter(id => SPECIALTIES[id]))];
   const list = filteredVideos();
-  const feat = list[0]; const face = feat && (doctorPhoto(doctorForVideo(feat) || {}) || videoPoster(feat));
+  const feat = list[0]; const face = feat && videoPoster(feat);
   return `<section class="page-head"><div class="wrap"><h1>${esc(T('videosTitle'))}</h1><p>${esc(T('videosLead'))}</p></div></section>
   <section class="wrap page-tools">
     <label class="searchbar">${icon.search}<input id="vidQ" type="search" value="${esc(state.vid.q)}" placeholder="${esc(T('vSearch'))}" aria-label="${esc(T('vSearch'))}" autocomplete="off"></label>
     <div class="filters">${[['all', T('all')], ...specs.map(s => [s, L(SPECIALTIES[s])])].map(([id, l]) => `<button class="filter${state.vid.spec === id ? ' active' : ''}" type="button" data-spec="${esc(id)}">${esc(l)}</button>`).join('')}</div>
-    ${feat ? `<button class="featured-video reveal" type="button" data-video="${esc(feat.id)}" style="margin-top:8px">${face ? `<img src="${esc(face)}" alt="" referrerpolicy="no-referrer">` : '<div style="aspect-ratio:16/9"></div>'}<span class="play" aria-hidden="true">${icon.play}</span><div class="fv-in"><small>${esc(T('featured'))} • ${esc(specOf(feat))}</small><h3>${esc(vTitle(feat))}</h3></div></button>` : ''}
+    ${feat ? `<button class="featured-video reveal" type="button" data-video="${esc(feat.id)}" style="margin-top:8px">${face ? `<img class="stage-bg" src="${esc(face)}" alt="" referrerpolicy="no-referrer"><img class="fv-pic" src="${esc(face)}" alt="" referrerpolicy="no-referrer">` : ''}<span class="play" aria-hidden="true">${icon.play}</span><div class="fv-in"><small>${esc(T('featured'))} • ${esc(specOf(feat))}</small><h3>${esc(vTitle(feat))}</h3></div></button>` : ''}
     <div class="result-line"><span>${esc(T('videosN')(list.length))}</span></div>
     ${list.length ? `<h2 class="sr-only">${esc(state.lang === 'ar' ? 'النتائج' : 'Results')}</h2><div class="grid vgrid">${list.slice(1).map(videoCard).join('')}</div>` : `<div class="empty"><strong>${esc(T('noResults'))}</strong></div>`}
   </section>`;
@@ -946,7 +959,7 @@ const PRIVACY = {
     ['على جهازك فقط', 'المواضيع اللي تحفظها، وخطتك وتقدمك فيها، ورقم غرفتك من الكود، تبقى على جهازك وما توصل لنا. رقم الغرفة يوصلنا فقط إذا أرسلت رسالة وهو مكتوب فيها.'],
     ['رسائل صوت المريض', 'الاسم ورقم الجوال اختياريان. رسالتك وأي صورة أو تسجيل صوتي ترفقه يشوفها فقط فريق تجربة المريض ومدير المنصة في المستشفى. رقم المتابعة يعرض حالة الرسالة ورد المستشفى فقط، فلا تشارك الرقم مع أحد.'],
     ['كم نحتفظ بها', 'بعد إغلاق الرسالة بسنة (أو بعد 18 شهرًا من إرسالها إذا ما انقفلت)، نحذف تلقائيًا الاسم ورقم الجوال ورقم الغرفة والمرفق والملاحظات والرد، ونبقي نص الرسالة وتصنيفها فقط لتحسين الخدمة.'],
-    ['الفيديوهات', 'فيديوهات أطبائنا مستضافة على Google Drive. عند تشغيل فيديو قد تحفظ Google ملفات تعريف (Cookies) حسب سياستها. المواضيع المكتوبة ما تستخدم أي خدمة خارجية.'],
+    ['الفيديوهات', 'فيديوهات أطبائنا تشتغل داخل المنصة بدون ملفات تعريف، وملفاتها محفوظة على GitHub وCloudflare. إذا تعذّر تشغيل فيديو نفتحه من Google Drive، ووقتها قد تحفظ Google ملفات تعريف (Cookies) حسب سياستها.'],
     ['حقوقك', 'تقدر تطلب حذف رسالتك أو بياناتك قبل هذه المدة عن طريق قسم علاقات المرضى في المستشفى، مع رقم المتابعة.'],
   ] },
   en: { title: 'Your privacy', lead: 'What we collect, who sees it, and how long we keep it — in plain words.', updated: 'Last updated: December 2026', items: [
@@ -955,7 +968,7 @@ const PRIVACY = {
     ['On your device only', 'Saved topics, your plan and progress, and the room number from the code stay on your device and never reach us. We get the room number only if you send a message that includes it.'],
     ['Patient voice messages', 'Name and mobile number are optional. Your message and any photo or voice recording you attach are seen only by the hospital\'s patient experience team and the platform manager. The reference number shows only the status and the hospital\'s reply, so do not share it with others.'],
     ['How long we keep them', 'One year after a message is closed (or 18 months after it was sent if it was never closed), we automatically delete the name, mobile number, room number, attachment, notes and reply, and keep only the message text and its category to improve our service.'],
-    ['Videos', 'Our doctors\' videos are hosted on Google Drive. When you play a video, Google may set cookies under its own policy. Written topics use no outside service.'],
+    ['Videos', 'Our doctors\' videos play inside this site without cookies, from files kept on GitHub and Cloudflare. If one cannot play, we open it from Google Drive, and Google may then set cookies under its own policy.'],
     ['Your rights', 'You can ask for your message or details to be deleted sooner through the hospital\'s patient relations office, with your reference number.'],
   ] },
 };
@@ -1263,11 +1276,36 @@ function toggleSpeech() {
 }
 
 /* ---------------- Video ---------------- */
+const frameHTML = (src, title) => `<iframe src="${esc(src)}" title="${esc(title)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
 function playerHTML(v) {
-  const p = videoSource(v); const title = esc(vTitle(v));
-  if (p.kind === 'drive' || p.kind === 'youtube') return `<iframe src="${esc(p.src)}" title="${title}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
-  if (p.kind === 'file') return `<video controls autoplay playsinline poster="${esc(videoPoster(v))}"><source src="${esc(p.src)}"></video>`;
+  const p = videoSource(v);
+  if (p.kind === 'drive' || p.kind === 'youtube') return frameHTML(p.src, vTitle(v));
+  if (p.kind === 'file') return `<video controls playsinline preload="auto" poster="${esc(p.poster || videoPoster(v))}" aria-label="${esc(vTitle(v))}" src="${esc(p.src)}"></video><button class="big-play" type="button" aria-label="${esc(state.lang === 'ar' ? 'شغّل الفيديو' : 'Play the video')}">${icon.play}</button><i class="player-wait" aria-hidden="true"></i>`;
   return `<div class="player-na"><p>${esc(T('videoNA'))}</p>${p.kind === 'link' ? `<a class="btn btn-primary" href="${esc(p.src)}" target="_blank" rel="noopener noreferrer">${esc(T('openVideo'))}</a>` : ''}</div>`;
+}
+/** The box takes the video's own shape, so nothing is cropped or tiny, whatever is uploaded later. */
+function playerShape(w, h) { const b = $('#videoBody'); if (!w || !h) return; b.style.setProperty('--ar', (w / h).toFixed(4)); b.classList.toggle('tall', w < h); }
+function googleNote() { const n = $('#videoNote'); if (n) n.hidden = false; }
+function wirePlayer(v) {
+  const p = videoSource(v), box = $('#videoBody .player'), el = box.querySelector('video'); playerShape(...(p.tall ? [9, 16] : [16, 9]));
+  if (p.kind === 'drive') { googleNote(); const im = new Image(); im.referrerPolicy = 'no-referrer'; im.onload = () => { if (state.video === v) playerShape(im.naturalWidth, im.naturalHeight); }; im.src = `https://drive.google.com/thumbnail?id=${p.id}&sz=w200`; }
+  if (p.kind === 'youtube') googleNote();
+  if (!el) return;
+  const more = [...(p.more || [])]; let timer = 0;
+  const say = c => { box.classList.remove('is-wait', 'is-ready', 'is-on'); box.classList.add(c); };
+  const start = () => { say('is-wait'); el.play().catch(e => { if (e.name === 'NotAllowedError' && el.isConnected) say('is-ready'); }); };
+  const next = () => {
+    clearTimeout(timer); if (!el.isConnected) return;
+    if (more.length) { el.src = more.shift(); watch(); start(); return; }
+    if (p.frame) { box.innerHTML = frameHTML(p.frame, vTitle(v)); say('is-on'); googleNote(); return; }
+    box.innerHTML = `<div class="player-na"><p>${esc(T('videoNA'))}</p></div>`;
+  };
+  // Nothing at all after 15 seconds means this address is blocked or down: try the next one.
+  const watch = () => { clearTimeout(timer); timer = setTimeout(() => { if (el.isConnected && el.readyState === 0) next(); }, 15000); };
+  el.onloadedmetadata = () => { clearTimeout(timer); playerShape(el.videoWidth, el.videoHeight); };
+  el.onplaying = () => say('is-on'); el.onwaiting = () => { if (!el.ended) say('is-wait'); }; el.oncanplay = () => { if (box.classList.contains('is-wait') && !el.paused) say('is-on'); };
+  el.onended = () => say('is-ready'); el.onerror = next; box.querySelector('.big-play').onclick = start;
+  watch(); start();
 }
 function openVideo(id, again = false) {
   const v = state.managed.videos.find(x => String(x.id) === String(id)); if (!v) { if (!state.managedReady) state.pending = true; else { toast(T('noResults')); history.replaceState(null, '', '#/videos'); route(); } return; }
@@ -1275,14 +1313,13 @@ function openVideo(id, again = false) {
   state.video = v; const d = doctorForVideo(v);
   const topics = topicsForSpecialty(v.topicId).slice(0, 5);
   const nextList = state.managed.videos.filter(x => x.id !== v.id && (x.topicId === v.topicId)).concat(state.managed.videos.filter(x => x.id !== v.id && x.topicId !== v.topicId)).slice(0, 5);
-  const google = ['drive', 'youtube'].includes(videoSource(v).kind);
-  $('#videoBody').innerHTML = `<div class="player">${playerHTML(v)}</div>${google ? `<p class="video-note">${esc(state.lang === 'ar' ? 'الفيديو مستضاف على Google، وقد تحفظ Google ملفات تعريف عند تشغيله.' : 'This video is hosted by Google, which may set cookies when it plays.')} <a href="#/privacy">${esc(PRIVACY[state.lang].title)}</a></p>` : ''}
-    <div class="video-info"><span class="sp">${esc(specOf(v))}</span><h2 id="videoTitle">${esc(vTitle(v))}</h2>
+  $('#videoBody').innerHTML = `<div class="video-stage">${/^assets/.test(videoPoster(v)) ? `<img class="stage-bg" src="${esc(videoPoster(v))}" alt="">` : ''}<div class="player">${playerHTML(v)}</div></div>
+    <div class="video-info"><p class="video-note" id="videoNote" hidden>${esc(state.lang === 'ar' ? 'الفيديو مستضاف على Google، وقد تحفظ Google ملفات تعريف عند تشغيله.' : 'This video is hosted by Google, which may set cookies when it plays.')} <a href="#/privacy">${esc(PRIVACY[state.lang].title)}</a></p><span class="sp">${esc(specOf(v))}</span><h2 id="videoTitle">${esc(vTitle(v))}</h2>
       ${d ? `<div class="doc-mini">${doctorPhoto(d) ? `<img src="${esc(doctorPhoto(d))}" alt="" referrerpolicy="no-referrer" data-fb="hide">` : ''}<div><small>${esc(T('aboutDoctor'))}</small><b>${esc(dName(d))}</b><small>${esc(dSpec(d))}</small>${highlightChips(d, 6)}</div></div>` : ''}
       ${topics.length ? `<div><small style="color:rgba(255,255,255,.7)">${esc(T('relatedTopics'))}</small><div class="chips" style="margin-top:6px">${topics.map(t => `<button class="chip" type="button" data-topic="${esc(t.id)}">${esc(t.icon || '')} ${esc(L(t.title))}</button>`).join('')}</div></div>` : ''}
       ${nextList.length ? `<div><small style="color:rgba(255,255,255,.7)">${esc(T('upNext'))}</small><div class="up-next" style="margin-top:6px">${nextList.map(x => `<button type="button" data-video="${esc(x.id)}">${videoPoster(x) ? `<img src="${esc(videoPoster(x))}" alt="" referrerpolicy="no-referrer" data-fb="hide">` : '<img alt="">'}<span><b>${esc(vTitle(x))}</b><br><small style="color:#9BE3FF">${esc(specOf(x))}</small></span></button>`).join('')}</div></div>` : ''}
     </div>`;
-  $('#sheetBackdrop').hidden = false; $('#videoSheet').hidden = false; lockBody(true); $('#videoSheet').scrollTop = 0; $('#closeVideo').focus();
+  $('#sheetBackdrop').hidden = false; $('#videoSheet').hidden = false; lockBody(true); $('#videoSheet').scrollTop = 0; $('#closeVideo').focus({ preventScroll: true }); wirePlayer(v);
   $('#videoBody').onclick = e => { const tb = e.target.closest('[data-topic]'); if (tb) { closeVideo(true); location.hash = `#/topic/${tb.dataset.topic}`; return; } const vb = e.target.closest('[data-video]'); if (vb) { location.hash = `#/video/${vb.dataset.video}`; } };
 }
 function closeVideo(silent) {
