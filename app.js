@@ -1,7 +1,7 @@
 /* Hayat Healthcare — Patient & Family Education Hub · v13 */
 'use strict';
 
-const CONTENT_VERSION = '14.2';
+const CONTENT_VERSION = '14.3';
 
 /* ---------------- Runtime config (config.json next to index.html) ----------------
    apiBase absent or ""  => the API lives on this same origin (the worker, localhost, a LAN preview)
@@ -81,6 +81,7 @@ const copy = {
     safety: 'هذه الخدمة لملاحظات الخدمة والرعاية، وليست بديلًا عن طلب المساعدة الطبية. في الحالة الطبية الطارئة اضغط زر النداء أو اطلب التمريض فورًا.',
     offline: 'الاتصال ضعيف — نعرض لك النسخة المحفوظة', online: 'رجع الاتصال',
     footerPrivacy: 'نقيس الزيارات بشكل مجهول، بدون ما نعرف هويتك.', privacyLink: 'خصوصيتك وكيف نحمي بياناتك', trialNote: 'نسخة تجريبية للمراجعة.', announceLabel: 'إعلان من المستشفى', dismiss: 'إخفاء الإعلان',
+    bookNow: 'احجز موعدك', bookWa: 'يفتح واتساب المستشفى برسالة جاهزة', bookCall: 'يتصل بالمستشفى', bookText: (n, s) => `السلام عليكم، أبغى أحجز موعد مع ${n}${s ? ` (${s})` : ''}.`,
     callHospital: 'اتصل بالمستشفى', whatsapp: 'واتساب المستشفى', emailUs: 'راسلنا بالبريد', call937: 'اتصل على 937', hospitalReply: 'رد المستشفى', videoNA: 'الفيديو غير متاح الآن', openVideo: 'افتح الفيديو',
     soonTitle: 'الإرسال الإلكتروني يفتح قريبًا', soonBody: 'ما نقدر نستقبل الرسائل من هذي الصفحة حاليًا. صوتك يهمنا، وتقدر توصله الآن بهذي الطرق:', soonNurse: 'داخل المستشفى', soonNurseHint: 'كلّم التمريض أو اضغط زر النداء', soonRelations: 'علاقات المرضى', soonRelationsHint: 'اسأل الاستقبال عن مكتب علاقات المرضى', soonMoh: '937 — وزارة الصحة', soonMohHint: 'للشكاوى والاستشارات الصحية على مدار الساعة', soonTrack: 'متابعة الرسائل تفتح مع الإرسال الإلكتروني قريبًا. إذا سبق وكلّمتنا، اسأل علاقات المرضى عن طلبك أو اتصل على 937.', soonMore: 'كيف توصّل صوتك الآن؟',
     groups: {}
@@ -135,6 +136,7 @@ const copy = {
     safety: 'This service is for care and service feedback and does not replace urgent medical help. In a medical emergency press the call button or call your nurse right away.',
     offline: 'Weak connection — showing the saved copy', online: 'Back online',
     footerPrivacy: 'Visits are counted anonymously, without identifying you.', privacyLink: 'Your privacy and how we protect your data', trialNote: 'Trial version for review.', announceLabel: 'Hospital announcement', dismiss: 'Dismiss announcement',
+    bookNow: 'Book your appointment', bookWa: 'Opens the hospital WhatsApp with a ready message', bookCall: 'Calls the hospital', bookText: (n, s) => `Hello, I would like to book an appointment with ${n}${s ? ` (${s})` : ''}.`,
     callHospital: 'Call the hospital', whatsapp: 'Hospital WhatsApp', emailUs: 'Email us', call937: 'Call 937', hospitalReply: 'Reply from the hospital', videoNA: 'This video is not available right now', openVideo: 'Open the video',
     soonTitle: 'Online messages open soon', soonBody: 'This page cannot receive messages yet. Your voice matters, and you can reach us now in these ways:', soonNurse: 'In the hospital', soonNurseHint: 'Speak to your nurse or press the call button', soonRelations: 'Patient relations', soonRelationsHint: 'Ask reception for the patient relations office', soonMoh: '937 — Ministry of Health', soonMohHint: 'Complaints and health advice, 24 hours a day', soonTrack: 'Message tracking opens together with online messages. If you have already spoken to us, ask patient relations or call 937.', soonMore: 'How to reach us now',
     groups: {}
@@ -209,6 +211,7 @@ const LA = v => (v && typeof v === 'object' && !Array.isArray(v)) ? (v[state.lan
 const esc = v => String(v ?? '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
 const norm = v => String(v || '').toLowerCase().normalize('NFKD').replace(/[ً-ٰٟـ]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
 const icon = {
+  calendar: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',
   clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>',
   search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
@@ -426,6 +429,25 @@ function helpLinks() {
   const mail = asText(st.email);
   if (/^[^\s@"'<>?&]+@[^\s@"'<>?&]+\.[a-z]{2,}$/i.test(mail)) out.push({ href: `mailto:${mail}`, icon: '✉️', label: T('emailUs'), value: mail });
   return out;
+}
+/** Booking for one doctor: the doctor's own button from the dashboard, else the hospital WhatsApp, else its phone. Nothing filled in, nothing shown. */
+function bookButton(d) {
+  if (!d) return '';
+  const own = asText(d.contactHref); const help = helpLinks();
+  const wa = help.find(h => h.href.startsWith('https://wa.me/')); const tel = help.find(h => h.href.startsWith('tel:'));
+  let href = /^(?:https:\/\/|tel:[\d+*#]|mailto:)/i.test(own) ? own : wa ? wa.href : tel ? tel.href : '';
+  if (!href) return '';
+  if (/^https:\/\/wa\.me\/\d+$/.test(href)) href += `?text=${encodeURIComponent(T('bookText')(dName(d), dSpec(d)))}`;
+  const label = href.startsWith(own) && own && state.lang === 'ar' && !['', 'تواصل'].includes(asText(d.contactLabel)) ? asText(d.contactLabel) : T('bookNow');
+  const hint = /^https:\/\/wa\.me\//.test(href) ? T('bookWa') : /^tel:/i.test(href) ? T('bookCall') : '';
+  return `<a class="btn btn-primary book-btn" href="${esc(href)}" data-book="${esc(d.id)}"${/^https:/i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : ''}>${icon.calendar}<span>${esc(label)}${hint ? `<small>${esc(hint)}</small>` : ''}</span></a>`;
+}
+/** A doctor's page that is already open gets the newest number without closing it or restarting his video. */
+function refreshBooking() {
+  if ($('#videoSheet').hidden) return;
+  const d = state.video ? doctorForVideo(state.video) : /^#\/?doctor\//.test(location.hash) ? state.managed.doctors.find(x => String(x.id) === decodeURIComponent(location.hash.split('/')[2] || '')) : null;
+  const old = $('#videoBody .book-btn'); const html = bookButton(d);
+  if (old) old.outerHTML = html; else if (html) ($('#videoBody .doc-mini') || $('#videoTitle'))?.insertAdjacentHTML('afterend', html);
 }
 function contactLinks() {
   return state.managed.contacts.map(c => ({ href: asText(c.href), icon: '☎️', label: asText(state.lang === 'ar' ? c.labelAr : (c.labelEn || c.labelAr)), value: asText(c.value) })).filter(c => /^(?:https:\/\/|tel:[\d+*#]|mailto:)/i.test(c.href) && c.label);
@@ -1020,6 +1042,7 @@ function parseHash() {
   if (parts[0] === 'plan') { state.planId = PLANS[parts[1]] ? parts[1] : ''; if (state.planId) store.set('hh-plan', state.planId); return { view: 'plan', params }; }
   if (parts[0] === 'topic' && parts[1]) return { view: null, topic: decodeURIComponent(parts[1]), params };
   if (parts[0] === 'video' && parts[1]) return { view: null, video: decodeURIComponent(parts[1]), params };
+  if (parts[0] === 'doctor' && parts[1]) return { view: null, doctor: decodeURIComponent(parts[1]), params };
   return { view: ['library', 'videos', 'doctors', 'days', 'voice', 'privacy'].includes(parts[0]) ? parts[0] : 'home', params };
 }
 let rendered = false;
@@ -1036,6 +1059,7 @@ function route() {
     if (!rendered) renderView(state.view || 'home', new URLSearchParams());
     if (r.topic) openTopic(r.topic);
     if (r.video) openVideo(r.video);
+    if (r.doctor) openDoctor(r.doctor);
   }
 }
 function renderView(view, params) {
@@ -1065,7 +1089,7 @@ function wireView(view) {
   app.onclick = e => {
     const tb = e.target.closest('[data-topic]'); if (tb) { location.hash = `#/topic/${tb.dataset.topic}`; return; }
     const vb = e.target.closest('[data-video]'); if (vb) { location.hash = `#/video/${vb.dataset.video}`; return; }
-    const db = e.target.closest('[data-doctor]'); if (db) { const d = state.managed.doctors.find(x => String(x.id) === db.dataset.doctor); track('doctor', db.dataset.doctor); const v = d && videosForDoctor(d)[0]; if (v) location.hash = `#/video/${v.id}`; else toast(d ? `${dName(d)} — ${dSpec(d)}` : ''); return; }
+    const db = e.target.closest('[data-doctor]'); if (db) { const d = state.managed.doctors.find(x => String(x.id) === db.dataset.doctor); track('doctor', db.dataset.doctor); const v = d && videosForDoctor(d)[0]; if (d) location.hash = v ? `#/video/${v.id}` : `#/doctor/${d.id}`; return; }
     const ov = e.target.closest('[data-open-voice]'); if (ov) { openVoice(ov.dataset.openVoice); return; }
     if (e.target.closest('[data-room-clear]')) { room.set(''); renderView('home', new URLSearchParams()); return; }
     if (e.target.closest('[data-plan-reset]')) { const mine = new Set(PLANS[state.planId]?.topics || []); store.set('hh-read', [...readSet()].filter(x => !mine.has(x))); toast(P('resetDone')); renderView('plan', new URLSearchParams()); return; }
@@ -1315,18 +1339,31 @@ function openVideo(id, again = false) {
   const nextList = state.managed.videos.filter(x => x.id !== v.id && (x.topicId === v.topicId)).concat(state.managed.videos.filter(x => x.id !== v.id && x.topicId !== v.topicId)).slice(0, 5);
   $('#videoBody').innerHTML = `<div class="video-stage">${/^assets/.test(videoPoster(v)) ? `<img class="stage-bg" src="${esc(videoPoster(v))}" alt="">` : ''}<div class="player">${playerHTML(v)}</div></div>
     <div class="video-info"><p class="video-note" id="videoNote" hidden>${esc(state.lang === 'ar' ? 'الفيديو مستضاف على Google، وقد تحفظ Google ملفات تعريف عند تشغيله.' : 'This video is hosted by Google, which may set cookies when it plays.')} <a href="#/privacy">${esc(PRIVACY[state.lang].title)}</a></p><span class="sp">${esc(specOf(v))}</span><h2 id="videoTitle">${esc(vTitle(v))}</h2>
-      ${d ? `<div class="doc-mini">${doctorPhoto(d) ? `<img src="${esc(doctorPhoto(d))}" alt="" referrerpolicy="no-referrer" data-fb="hide">` : ''}<div><small>${esc(T('aboutDoctor'))}</small><b>${esc(dName(d))}</b><small>${esc(dSpec(d))}</small>${highlightChips(d, 6)}</div></div>` : ''}
+      ${d ? `<div class="doc-mini">${doctorPhoto(d) ? `<img src="${esc(doctorPhoto(d))}" alt="" referrerpolicy="no-referrer" data-fb="hide">` : ''}<div><small>${esc(T('aboutDoctor'))}</small><b>${esc(dName(d))}</b><small>${esc(dSpec(d))}</small>${highlightChips(d, 6)}</div></div>${bookButton(d)}` : ''}
       ${topics.length ? `<div><small style="color:rgba(255,255,255,.7)">${esc(T('relatedTopics'))}</small><div class="chips" style="margin-top:6px">${topics.map(t => `<button class="chip" type="button" data-topic="${esc(t.id)}">${esc(t.icon || '')} ${esc(L(t.title))}</button>`).join('')}</div></div>` : ''}
       ${nextList.length ? `<div><small style="color:rgba(255,255,255,.7)">${esc(T('upNext'))}</small><div class="up-next" style="margin-top:6px">${nextList.map(x => `<button type="button" data-video="${esc(x.id)}">${videoPoster(x) ? `<img src="${esc(videoPoster(x))}" alt="" referrerpolicy="no-referrer" data-fb="hide">` : '<img alt="">'}<span><b>${esc(vTitle(x))}</b><br><small style="color:#9BE3FF">${esc(specOf(x))}</small></span></button>`).join('')}</div></div>` : ''}
     </div>`;
   $('#sheetBackdrop').hidden = false; $('#videoSheet').hidden = false; lockBody(true); $('#videoSheet').scrollTop = 0; $('#closeVideo').focus({ preventScroll: true }); wirePlayer(v);
   $('#videoBody').onclick = e => { const tb = e.target.closest('[data-topic]'); if (tb) { closeVideo(true); location.hash = `#/topic/${tb.dataset.topic}`; return; } const vb = e.target.closest('[data-video]'); if (vb) { location.hash = `#/video/${vb.dataset.video}`; } };
 }
+/** The page of a doctor who has no video yet: photo, specialty, booking, related topics. */
+function openDoctor(id) {
+  const d = state.managed.doctors.find(x => String(x.id) === String(id));
+  if (!d) { if (!state.managedReady) state.pending = true; else { toast(T('noResults')); history.replaceState(null, '', '#/doctors'); route(); } return; }
+  const v = videosForDoctor(d)[0]; if (v) { history.replaceState(null, '', `#/video/${v.id}`); openVideo(v.id); return; }
+  state.lastFocus = document.activeElement; const p = doctorPhoto(d); const topics = d.topicId ? topicsForSpecialty(d.topicId).slice(0, 5) : [];
+  $('#videoBody').classList.remove('tall');
+  $('#videoBody').innerHTML = `<div class="video-info doc-page"><div class="portrait"><span aria-hidden="true">${esc(initials(dName(d)))}</span>${p ? `<img src="${esc(p)}" alt="" referrerpolicy="no-referrer" data-fb="remove">` : ''}</div>
+      <span class="sp">${esc(dSpec(d))}</span><h2 id="videoTitle">${esc(dName(d))}</h2>${highlightChips(d, 6)}${bookButton(d)}
+      ${topics.length ? `<div><small style="color:rgba(255,255,255,.7)">${esc(T('relatedTopics'))}</small><div class="chips" style="margin-top:6px">${topics.map(t => `<button class="chip" type="button" data-topic="${esc(t.id)}">${esc(t.icon || '')} ${esc(L(t.title))}</button>`).join('')}</div></div>` : ''}</div>`;
+  $('#sheetBackdrop').hidden = false; $('#videoSheet').hidden = false; lockBody(true); $('#videoSheet').scrollTop = 0; $('#closeVideo').focus({ preventScroll: true });
+  $('#videoBody').onclick = e => { const tb = e.target.closest('[data-topic]'); if (tb) { closeVideo(true); location.hash = `#/topic/${tb.dataset.topic}`; } };
+}
 function closeVideo(silent) {
   if ($('#videoSheet').hidden) return;
   $('#videoSheet').hidden = true; $('#videoBody').innerHTML = ''; state.video = null;
   if ($('#topicSheet').hidden && $('#voiceSheet').hidden) { $('#sheetBackdrop').hidden = true; lockBody(false); }
-  if (!silent && /^#\/?video\//.test(location.hash)) history.pushState(null, '', state.view === 'home' ? '#/' : `#/${state.view}`);
+  if (!silent && /^#\/?(?:video|doctor)\//.test(location.hash)) history.pushState(null, '', state.view === 'home' ? '#/' : `#/${state.view}`);
   state.lastFocus?.focus?.();
 }
 
@@ -1487,7 +1524,7 @@ function refreshView() {
 async function init() {
   applyLang();
   $('#app').innerHTML = '<div class="wrap section"><div class="skeleton"></div></div>';
-  $('#langButton').addEventListener('click', () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; store.set('hh-lang', state.lang); state.index.forEach(t => { t._s = searchKey(t); }); applyLang(); renderView(state.view, new URLSearchParams(location.hash.split('?')[1] || '')); if (state.topic) renderTopic(); if (state.voice) renderVoice(); if (state.video) openVideo(state.video.id, true); });
+  $('#langButton').addEventListener('click', () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; store.set('hh-lang', state.lang); state.index.forEach(t => { t._s = searchKey(t); }); applyLang(); renderView(state.view, new URLSearchParams(location.hash.split('?')[1] || '')); if (state.topic) renderTopic(); if (state.voice) renderVoice(); if (state.video) openVideo(state.video.id, true); else if (/^#\/?doctor\//.test(location.hash) && !$('#videoSheet').hidden) openDoctor(decodeURIComponent(location.hash.split('/')[2] || '')); });
   $('#closeTopic').addEventListener('click', () => closeTopic());
   $('#saveTopic').addEventListener('click', toggleSave);
   $('#shareTopic').addEventListener('click', shareTopic);
@@ -1519,7 +1556,7 @@ async function init() {
   try { managed = await loadManaged(); store.set(cacheKey, managed); }
   catch { managed ||= await getJSON(`content/managed.json?v=${CONTENT_VERSION}`, { attempts: 1 }).catch(() => null); }
   state.managedReady = true;
-  if (JSON.stringify(managed) !== before) { applyManaged(managed); refreshView(); }
+  if (JSON.stringify(managed) !== before) { applyManaged(managed); refreshView(); refreshBooking(); }
   if (state.pending) { state.pending = false; route(); }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
 }
